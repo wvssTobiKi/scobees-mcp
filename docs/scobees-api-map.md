@@ -478,3 +478,24 @@ scobees steht auf v95.4 (Bundle `main-OOYA2V42.js`); der Funktionstest läuft un
 - Fortschritt zählt nach jeder Änderung neu (Info zu Pflicht: eine erledigte Pflichtaufgabe mehr; Umzug in eine neue Gliederung: dort 100 %).
 
 Nicht geprüft: Sicht der Lehrkraft auf diese Abgaben; Wirkung auf Selbstkorrektur und Stift-Abgaben; Wechsel von Pflicht- zu Wahlpflichtaufgabe bei abgegebenen Aufgaben.
+
+## Mitschrift 26 (10.12.2026, v96.1): Nachprüfung, Abgabe-Bereich, interaktive PDFs
+
+scobees steht auf v96.1 (Bundle `main-VCLES4B6.js`, Schülerseite `main-VLE7BOI2.js`). `scripts/funktionstest.js` läuft unverändert durch (26 Schritte), die Unit-Tests ebenfalls. Alles Weitere in dieser Mitschrift stammt aus dem Code der Oberfläche, nicht aus einem Mitschnitt und nicht aus einem Versuch. Die älteren Bundles lagen zum Vergleich nicht mehr vor; „neu“ heißt hier „bisher nicht gesehen“.
+
+**Speicherformular der Aufgabe.** Die Oberfläche schickt bei `POST lerninput/task` dieselben Felder wie `taskToForm` in `src/tools.js`: `id`, `name`, `description`, `internalTeacherNote`, `taskType`, `activityType`, `socialType`, `licenseType`, `copyrightNotice`, `estimatedTime`, `diffs`, die Abgabe-Schalter, `requiredSubmissions`, `removedSampleSolutionIds`, `submissionRule`, `isPenEnabled`, `isLinkSubmissionEnabled`, `isAiCorrectionEnabled`, `lfs`, `parentId`, `coverImagePath`, `attachments`, `sampleSolutions`, `links`, `taskDescription`, `taskAudioDescription`. Der Editor führt zusätzlich `coverImageFile`, `competencyCellIds` und `isSubmissionConfigured`, nimmt sie vor dem Speichern aber wieder heraus. Wie die Verknüpfung einer Aufgabe mit dem Kompetenzraster gespeichert wird, ist nicht gelesen. Ein Unterschied bleibt: Die Oberfläche lässt `taskAudioDescription` weg, solange die Lehrkraft das Feld nicht angefasst hat; der Server schickt `null`. Ob das eine vorhandene Audio-Beschreibung entfernt, ist nicht geprüft.
+
+**Abgabe-Bereich im Aufgaben-Editor.** Stift gilt als Pflicht, wenn `pen` in `requiredSubmissions` steht und entweder die Regel `all` gilt oder `pen` die einzige Form ist. In diesem Fall verlangt die Oberfläche ein PDF oder ein Bild als Material und speichert sonst nicht. Bisher galt in diesem Projekt: Stift braucht ein PDF. Nicht geprüft: ob die API dieselbe Bedingung erzwingt (der Funktionstest speichert `pen` nur mit PDF) und ob Lernende tatsächlich auf einem Bild zeichnen können.
+
+**Interaktive PDFs.** Editor und PDF-Betrachter (auch auf der Schülerseite) prüfen ein PDF so: mindestens 3 Seiten, und auf mindestens 80 % der Seiten (aufgerundet) liegt ein Link, der im Dokument springt (Sprungziel oder eine der Aktionen `NextPage`, `PrevPage`, `FirstPage`, `LastPage`). Formularfelder spielen dabei keine Rolle. Ein solches PDF zeigt scobees als Klick-Dokument: eine Seite, Lernende klicken sich durch. Der Stift ist darauf nicht möglich; der Betrachter hat einen Umschalter zwischen beiden Ansichten. Die Erkennung greift nur, wenn genau ein PDF geladen ist. Ist Stift Pflicht und das einzige zeichenbare Material ein interaktives PDF, speichert der Editor die Aufgabe nicht.
+
+Folgen für Vorlagen:
+
+- `["file", "pen"]` mit „eine reicht“ ist nicht betroffen (Stift ist dann keine Pflicht).
+- Ein- und zweiseitige Vorlagen sind nie betroffen.
+- Eine mehrseitige Vorlage mit Navigationslinks auf fast jeder Seite (Folienexport mit Navigationsleiste, „zurück zum Inhalt“ in der Fußzeile) verliert die Stiftwerkzeuge.
+- Umgekehrt eignet sich ein solches Klick-PDF als Material zum Durchklicken (nicht ausprobiert).
+
+**Neuer Endpunkt, nicht benutzt.** `POST lerninput/{id}/copy-task-into/{parentId}` (im Code `copyTaskIntoParent`) steht neben `copy-into` (Ziel muss die Wurzel sein) und `move-into`. Dem Namen nach kopiert er eine Aufgabe direkt in eine Gliederung; `scobees_copy_aufgabe` käme dann ohne das anschließende Verschieben aus. Nicht aufgerufen, Antwortform unbekannt.
+
+**Abgabe-Bild auf der Schülerseite.** Die Funktion, die beim Abgeben das Arbeitsblatt als PNG zeichnet, hat denselben Aufbau und dieselben Grenzwerte wie am 25.11. (höchstens Faktor 4, 16384 px Kantenlänge, 16,8 Megapixel) und übergibt der Zeichen-Bibliothek weiterhin keine Einschränkung der Stil-Eigenschaften. Schlägt das Zeichnen oder Hochladen fehl, öffnet die Seite einen Dialog mit „Erneut versuchen“; die Aufgabe gilt dann als nicht abgegeben. Nicht gemessen: Speicherbedarf und Dauer unter v96.1.
