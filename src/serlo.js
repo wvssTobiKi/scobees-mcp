@@ -15,7 +15,8 @@
  *   ![Bild](url)        Bild (Bildunterschrift = Alt-Text)
  *   Zeile nur mit URL:  geogebra.org → GeoGebra-Applet, youtube/vimeo/.mp4 → Video
  *   :::spoiler Titel … :::        aufklappbarer Bereich
- *   :::box typ Titel … :::        Box (typ: blank|example|quote|warning|attention|note|definition|theorem|proof)
+ *   :::box typ Titel … :::        Box (typ: blank|example|quote|approach|attention|remember|note|definition|theorem|proof;
+ *                                 ohne Typ: blank). Typen mit Etikett + Titel erzeugen eine Warnung, siehe BOX_LABEL
  *   :::abstand                    eine Zeile Abstand (Leerzeilen im Markdown erzeugen keinen)
  *   ```quiz-sc / ```quiz-mc       Single/Multiple Choice:  Frage, dann „- [x] richtig :: Feedback“ / „- [ ] falsch“
  *   ```quiz-input                 Zahleneingabe: Frage, dann „= 42“ (mehrere erlaubt), optional „unit: V“ – oder „= 42 V“ (Einheit wird abgetrennt);
@@ -43,6 +44,18 @@ const rows = (items) => P("rows", items.length ? items : [textP("")]);
 // unter markdownToSerlo.warnungen verfügbar – praktisch als Rückkanal, ohne den Rückgabewert (das Dokument
 // selbst) für alle bisherigen Aufrufer zu ändern.
 let _warn = [];
+
+// Kastentypen des Serlo-Editors und das Etikett, das Lernende über dem Kasten sehen (Code der Schülerseite,
+// scobees 96.1). Das Etikett steht ohne Trennzeichen direkt vor dem Titel: „note“ mit Titel „Passt das?“ ergibt die
+// Überschrift „Beachte Passt das?“. „warning“ ist kein Typ des Editors (kein Etikett, kein Symbol), bleibt aber
+// lesbar, weil bestehende Arbeitsblätter ihn tragen.
+const BOX_LABEL = {
+  blank: "", example: "Beispiel", quote: "Zitat", approach: "Vorgehen", attention: "Vorsicht", remember: "Merke",
+  note: "Beachte", definition: "Definition", theorem: "Satz", proof: "Beweis",
+};
+const BOX_TYPES = [...Object.keys(BOX_LABEL), "warning"];
+// Ein Titel, der mit einem Gedankenstrich beginnt, setzt das Etikett fort („Vorsicht – Kurzschlussgefahr“).
+const titleContinuesLabel = (title) => /^[–—-]\s/.test(title);
 const warn = (msg) => { if (!_warn.includes(msg)) _warn.push(msg); };
 
 // ── Inline-Markdown → Slate-Knoten ───────────────────────────────────────────
@@ -171,10 +184,20 @@ function parseBlocks(lines) {
       if (kind === "spoiler") {
         items.push(P("spoiler", { richTitle: textP(rest || "Mehr anzeigen"), content: inner }));
       } else {
-        const BOX = ["blank", "example", "quote", "warning", "attention", "note", "definition", "theorem", "proof"];
-        const type = BOX.includes((m[2] || "").toLowerCase()) ? m[2].toLowerCase() : "note";
-        const title = BOX.includes((m[2] || "").toLowerCase()) ? m[3] : rest;
-        items.push(P("box", { type, title: textP(title || ""), anchorId: "", content: inner }));
+        // Ohne (gültigen) Typ entsteht ein Kasten ohne Etikett; bis 0.1.20 war das „note“, wodurch aus
+        // „:::box Passt das?“ die Überschrift „Beachte Passt das?“ wurde.
+        const first = (m[2] || "").toLowerCase();
+        const known = BOX_TYPES.includes(first);
+        const type = known ? first : "blank";
+        const title = ((known ? m[3] : rest) || "").trim();
+        const label = BOX_LABEL[type];
+        if (type === "warning") warn("Kastentyp „warning“ kennt scobees nicht: Der Kasten erscheint ohne Etikett und ohne Symbol wie „blank“. Für Warnungen „attention“ nehmen (Etikett „Vorsicht“).");
+        if (label && title && !titleContinuesLabel(title)) {
+          const plain = title.replace(/[*_`$]/g, "");
+          warn(`Kasten erscheint mit der Überschrift „${label} ${plain}“: scobees setzt das Etikett des Typs „${type}“ ohne Trennzeichen vor den Titel. ` +
+            `Liest sich das nicht wie eine Überschrift, den Typ „blank“ nehmen (:::box blank ${plain}) oder den Titel mit einem Gedankenstrich beginnen (:::box ${type} – …).`);
+        }
+        items.push(P("box", { type, title: textP(title), anchorId: "", content: inner }));
       }
       continue;
     }
@@ -404,7 +427,7 @@ function serloToMarkdown(doc) {
       case "text": return slateToMd(s);
       case "image": return `![${walk(s.caption)}](${s.src})`;
       case "multimedia": return [walk(s.explanation), walk(s.multimedia)].filter(Boolean).join("\n\n");
-      case "box": return `:::box ${s.type} ${walk(s.title)}\n${walk(s.content)}\n:::`;
+      case "box": return `${`:::box ${s.type} ${walk(s.title)}`.trimEnd()}\n${walk(s.content)}\n:::`;
       case "spoiler": return `:::spoiler ${walk(s.richTitle)}\n${walk(s.content)}\n:::`;
       case "highlight": return "```" + (s.language || "") + "\n" + s.code + "\n```";
       case "geogebra": return String(s);

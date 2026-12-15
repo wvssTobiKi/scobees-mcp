@@ -135,3 +135,17 @@ Aus dem Unterricht: Eine Aufgabe mit PDF-Vorlage hatte nur „Stift auf PDF“ a
 Folge für den Skill: Eine PDF-Vorlage bekommt immer Datei und Stift zusammen, und die Beschreibung nennt beide Wege. Die alte Regel stammte aus der Sicht der Lehrkraft („hier soll gezeichnet werden“) und übersah, dass Lernende auf Tablets ihre gewohnte App benutzen.
 
 Offen aus demselben Tag (nicht in 0.1.20): Bei umfangreichen Arbeitsblättern lädt die Seite auf dem iPad beim Abgeben neu; gemessen ist, dass das Bild der Abgabe je Element rund 80 KB Zwischendaten braucht. Eine Größenregel für Arbeitsblätter folgt, wenn die Grenze am iPad bekannt ist.
+
+## 15.12.2026: Etikett und Titel bei Kästen (0.1.21)
+
+Aus dem Unterricht, als Übergabe aus einem Dialog zur Unterrichtsvorbereitung: Lernende lasen über Kästen Überschriften wie „Beachte Passt das?“ und „Beispiel Ihr Auftrag“. Der Skill nannte zu jedem Kastentyp das Etikett, sagte aber nicht, was mit einem eigenen Titel geschieht.
+
+Befund im Code der Schülerseite (scobees 96.1): Die Kopfzeile eines Kastens besteht aus Symbol, Etikett und Titel, ohne Trennzeichen. Nur `blank` hat weder Symbol noch Etikett. Der Editor kennt zehn Typen; `approach` („Vorgehen“) und `remember` („Merke“) fehlten dem Server, `warning` gibt es im Editor nicht.
+
+Der Server hat das Problem mitverursacht: Ein Kasten ohne Typ wurde zu `note`. Wer `:::box Ihr Auftrag` schrieb, bekam „Beachte Ihr Auftrag“.
+
+Folge: Ohne Typ entsteht `blank`; die Umwandlung warnt mit dem Wortlaut, den Lernende sehen; der Skill verlangt die Prüffrage „Etikett und Titel laut hintereinander lesen“. Ein Trennzeichen fügt der Server nicht ein, weil der Titel dann beim Zurücklesen anders aussähe als geschrieben.
+
+Geprüft in der Vorschau „Ansicht Lernende“ mit einer Probe-Aufgabe, die jeden Typ einmal enthält: Alle neun Etiketten erscheinen wie in der Tabelle des Skills; das Etikett steht in Farbe und normaler Stärke, der Titel fett in Schwarz direkt dahinter; „Vorsicht – Kurzschlussgefahr“ liest sich als eine Überschrift; `blank` zeigt nur den fetten Titel.
+
+Offen: Bestehende Lernpfade sind nicht durchsucht; die Änderung repariert vorhandene Kästen nicht.

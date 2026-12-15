@@ -1,6 +1,6 @@
-# Markdown für interaktive Arbeitsblätter (scobees-mcp 0.1.20)
+# Markdown für interaktive Arbeitsblätter (scobees-mcp 0.1.21)
 
-Der Server übersetzt Markdown in das Dokumentformat des Serlo-Editors. Was hier steht, ist live geprüft. Unsicheres vorher mit `scobees_markdown_vorschau` testen – das Werkzeug meldet in `warnungen[]`, wenn eine Umwandlung zwar gelingt, aber nicht ganz das zeigt, was der Quelltext nahelegt (siehe unten bei Betonung und bei `quiz-blanks`).
+Der Server übersetzt Markdown in das Dokumentformat des Serlo-Editors. Was hier steht, ist live geprüft. Unsicheres vorher mit `scobees_markdown_vorschau` testen – das Werkzeug meldet in `warnungen[]`, wenn eine Umwandlung zwar gelingt, aber nicht ganz das zeigt, was der Quelltext nahelegt (siehe unten bei Kästen, bei Betonung und bei `quiz-blanks`).
 
 ## Grundelemente
 
@@ -27,11 +27,33 @@ Jede Zeile wird ein eigener Absatz; Leerzeilen sind nicht nötig. `---` wird aus
 ## Kästen und Aufklappen
 
 ```markdown
-:::box note Titel
-Text
+:::box attention
+Text unter dem Etikett „Vorsicht“
+:::
+
+:::box blank Ihr Auftrag
+Text unter dem eigenen Titel
 :::
 ```
-Typen und das Etikett, das Lernende über dem Kasten sehen: `note` „Beachte“, `attention` „Vorsicht“, `example` „Beispiel“, `quote` „Zitat“, `definition` „Definition“, `blank` und `warning` ohne Etikett; außerdem `theorem`, `proof` (nicht geprüft). Für Warnungen `attention` nehmen, weil `warning` wie ein leerer Kasten aussieht. Den Typ nach dem Etikett wählen: Ein Arbeitsauftrag in einem `quote`-Kasten trägt die Überschrift „Zitat“. Aufzählungen im Kasten funktionieren. Gut für „So gehst du vor“, „Beachte“, das Szenario-Zitat der Teamleitung. Bilder funktionieren auch innerhalb einer Box oder eines Spoilers (`![…](URL)`), live geprüft.
+Typen und das Etikett, das Lernende über dem Kasten sehen:
+
+| Typ | Etikett | Typ | Etikett |
+|---|---|---|---|
+| `note` | Beachte | `quote` | Zitat |
+| `attention` | Vorsicht | `definition` | Definition |
+| `example` | Beispiel | `theorem` | Satz |
+| `approach` | Vorgehen | `proof` | Beweis |
+| `remember` | Merke | `blank` | kein Etikett, kein Symbol |
+
+Ohne Typ (`:::box Titel`) entsteht `blank`. Den Typ `warning` kennt scobees nicht; der Kasten sieht aus wie `blank`, für Warnungen `attention` nehmen. Den Typ nach dem Etikett wählen: Ein Arbeitsauftrag in einem `quote`-Kasten trägt die Überschrift „Zitat“. Aufzählungen im Kasten funktionieren. Bilder funktionieren auch innerhalb einer Box oder eines Spoilers (`![…](URL)`), live geprüft.
+
+**Etikett und Titel.** scobees setzt das Etikett ohne Trennzeichen direkt vor den Titel; beide werden in einem Zug gelesen. `:::box note Passt das?` ergibt die Überschrift „Beachte Passt das?“, `:::box example Ihr Auftrag` ergibt „Beispiel Ihr Auftrag“.
+
+- Hat der Kasten einen eigenen Titel, der für sich steht („Passt das?“, „Ihr Auftrag“, „Erster Stand“): Typ `blank`.
+- Ein Typ mit Etikett nur, wenn der Kasten keinen Titel hat oder der Titel das Etikett fortsetzt. Den Strich setzt scobees nicht selbst, er gehört in den Titel: `:::box attention – Kurzschlussgefahr` ergibt „Vorsicht – Kurzschlussgefahr“.
+- Oft macht das passende Etikett den Titel überflüssig: Arbeitsschritte in `approach` („Vorgehen“) statt „So gehst du vor“ als Titel, Merksätze in `remember` („Merke“), Hinweise in `note`, das Szenario-Zitat der Teamleitung in `quote`.
+- Prüffrage vor dem Speichern: Etikett und Titel laut hintereinander lesen. Klingt es nicht wie eine Überschrift, `blank` nehmen.
+- Der Server meldet jeden Kasten mit Etikett und Titel in `warnungen[]` mit dem zusammengesetzten Wortlaut, außer der Titel beginnt mit einem Gedankenstrich. Die Meldung ist eine Aufforderung, den Wortlaut zu lesen, kein Fehler.
 
 ```markdown
 :::spoiler Lösungshinweis
@@ -141,7 +163,7 @@ Das Arbeitsblatt belegt nur die linke Hälfte des Bildschirms; rechts stehen Zei
 - **Codeblöcke** haben Zeilennummern; lange Zeilen laufen aus dem sichtbaren Bereich und müssen seitlich gescrollt werden. Zeilen bis etwa 60 Zeichen, längere Befehle umbrechen.
 - **Nummerierte Listen** beginnen nach einer Tabelle, einem Kasten, einer Abbildung oder einem Quiz wieder bei 1. Läuft eine Schrittfolge über so ein Element hinweg, die Schritte als Text schreiben: `**Schritt 5:** …`.
 - **Bildunterschrift**: Der Text in `![…](URL)` steht sichtbar unter der Abbildung. Ein kurzer Satz, höchstens etwa zwölf Wörter.
-- **Kästen** tragen ein Etikett je Typ (siehe oben).
+- **Kästen** tragen ein Etikett je Typ, das direkt vor dem Titel steht (siehe oben); bei eigenem Titel `blank`.
 - **Abbildungen** füllen die Breite der Arbeitsblatt-Spalte; die Bildunterschrift steht kursiv darunter. Steht derselbe Satz noch einmal in der Zeichnung, erscheint er doppelt.
 - **Aufklapp-Blöcke** sind zugeklappt, zu sehen ist nur der Titel.
 - **Eingaben bleiben nicht erhalten**: Nach Neuladen oder Verlassen der Aufgabe sind alle Quizfelder leer und die Antworten neu gemischt. Beim Abgeben speichert scobees ein Bild des ausgefüllten Arbeitsblatts als Teil des Lernergebnisses.

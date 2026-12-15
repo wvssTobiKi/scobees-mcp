@@ -6,6 +6,7 @@ scobees hat keinen Versions-Endpunkt; die Versionsnummer steht unten rechts in d
 
 | scobees-mcp | scobees-Oberfläche | Bundle | geprüft am | Umfang |
 |---|---|---|---|---|
+| 0.1.21 | v96.1 | main-VCLES4B6.js | 2026-12-15 | `scripts/funktionstest.js` mit den neuen Kastentypen (26 Schritte: `note` ohne Titel, `approach`, `remember` mit Gedankenstrich-Titel, Kasten ohne Typ wird `blank`, Warnung „Beispiel Ihr Auftrag“ kommt beim Anlegen zurück; alle Kopfzeilen verlustfrei zurückgelesen). Darstellung aller zehn Typen in der Vorschau „Ansicht Lernende“ angesehen. Nicht geprüft: die Regel zu mehrseitigen Stift-Vorlagen mit Sprunglinks (im Code gelesen) |
 | 0.1.20 (Nachprüfung, kein neues Release) | v96.1 | main-VCLES4B6.js | 2026-12-10 | scobees hat von v95.x auf v96.1 gewechselt; `scripts/funktionstest.js` läuft unverändert durch (26 Schritte), ebenso die Unit-Tests und `scobees_me` über die installierte Erweiterung. Speicherformular der Aufgabe im Code der Oberfläche mit `taskToForm` verglichen: gleiche Felder. Im Code gelesen, nicht live geprüft: Erkennung „interaktiver PDFs“ (Stift darauf nicht möglich), Stift als Pflicht verlangt PDF oder Bild als Material, neuer Endpunkt `copy-task-into` (siehe API-Karte, Mitschrift 26). Der Eintrag `KNOWN_SCOBEES` im Quelltext ist nachgezogen und wirkt ab dem nächsten Release |
 | 0.1.20 | v95.4 | main-OOYA2V42.js | 2026-11-23 | nur Skill geändert, Server unverändert gegenüber 0.1.19. scobees steht inzwischen auf v95.7; der Funktionstest dagegen steht noch aus. Abgabe-Prüfung für „Stift“ im Code der Schülerseite nachgelesen; geänderte Abgabeform an einer zugewiesenen Aufgabe zurückgelesen |
 | 0.1.19 | v95.4 | main-OOYA2V42.js | 2026-11-23 | scobees hat von v94.6 auf v95.4 gewechselt; `scripts/funktionstest.js` läuft unverändert durch (26 Schritte, zwei davon neu: gezieltes Ersetzen in Beschreibungen auf allen vier Ebenen; Status, `eigener`, Niveau-Warnung und abgeleitete Abgabeformen). Mit einem Dummy-Konto geprüft: Wirkung von Änderungen auf abgegebene, erledigte und angefangene Aufgaben; Pflichtabgabe ohne gespeicherte Abgabeformen-Liste |
@@ -24,6 +25,18 @@ scobees hat keinen Versions-Endpunkt; die Versionsnummer steht unten rechts in d
 | 0.1.6 | v94.2 | main-LEMTLTST.js | 2026-11-04 | (überholt, siehe 0.1.7) erste Diagnose der Wahlpflicht-Lücke, noch ohne Lösung |
 | 0.1.5 | v94.2 | main-LEMTLTST.js | 2026-11-04 | Versions-Fingerabdruck, Serlo-Bild-Upload (Quellcode-Vergleich + Live-Test des `editor.serlo.org`-Aufrufs); eingebetteter Serlo-Editor-Chunk ist gegenüber v93.3 unverändert (gleicher Chunk-Name), daher kein Hinweis auf eine Markdown-/Serlo-Format-Änderung. Die übrigen Werkzeuge wurden für diese Version nicht erneut einzeln live geprüft |
 | 0.1.0 – 0.1.4 | v93.3 | main-LKRB3D56.js | 2026-10-27 | alle 20 Werkzeuge live (Testpfad, RAID-Lernpfad, Sichtprüfung Schüler-App) |
+
+## 0.1.21 – 2026-12-15
+
+Anlass: In mehreren Lernpfaden stand über einem Kasten das Etikett des Kastentyps direkt vor einem eigenen Titel („Beachte Passt das?“, „Beispiel Ihr Auftrag“).
+
+- **Kasten ohne Typ wird `blank`.** `:::box Titel` ergab bisher stillschweigend einen `note`-Kasten und damit die Überschrift „Beachte Titel“. Bestehende Arbeitsblätter ändern sich dadurch nicht; betroffen ist nur neu umgewandeltes Markdown.
+- **Warnung bei Etikett und eigenem Titel.** `scobees_markdown_vorschau` und alle Werkzeuge, die ein Arbeitsblatt schreiben, melden in `warnungen[]` den Wortlaut, den Lernende sehen, und nennen die beiden Auswege (`blank` oder Titel mit Gedankenstrich). Keine Warnung ohne Titel, bei `blank` und bei einem Titel, der mit einem Gedankenstrich beginnt.
+- **Kastentypen `approach` („Vorgehen“) und `remember` („Merke“)** werden erkannt. Bisher wurden sie zu `note` mit dem Typwort im Titel.
+- `warning` ist kein Typ des Editors; der Server meldet das und verweist auf `attention`.
+- Beim Zurücklesen endet die Kopfzeile eines Kastens ohne Titel nicht mehr auf ein Leerzeichen.
+- Skill: Regel „Etikett und Titel“ mit Prüffrage, Tabelle aller Typen mit Etikett, Hinweis am Auftragskasten und in der Prüfliste zum Gegenlesen.
+- Skill: Mehrseitige Stift-Vorlagen ohne Sprunglinks anlegen (scobees behandelt solche PDFs seit Version 96 als Klick-Dokument ohne Stift; im Code gelesen).
 
 ## 0.1.20 – 2026-11-25
 

@@ -1044,7 +1044,7 @@ const TOOLS = [
   },
   {
     name: "scobees_markdown_vorschau",
-    description: "Wandelt Markdown testweise in das Serlo-Format um (ohne etwas zu speichern) und zeigt die erzeugten Bausteine.",
+    description: "Wandelt Markdown testweise in das Serlo-Format um (ohne etwas zu speichern) und zeigt die erzeugten Bausteine. warnungen[] nennt Stellen, die anders erscheinen, als der Quelltext nahelegt, z. B. einen Kasten, dessen Etikett direkt vor einem eigenen Titel steht („Beachte Passt das?“).",
     inputSchema: { type: "object", properties: { markdown: { type: "string" } }, required: ["markdown"] },
     run: async ({ markdown }) => {
       const doc = markdownToSerlo(markdown);

@@ -80,7 +80,7 @@ https://www.geogebra.org/m/…   (Zeile nur mit URL → GeoGebra-Applet; YouTube
 :::spoiler Lösung
 …
 :::
-:::box warning Achtung
+:::box attention
 …
 :::
 

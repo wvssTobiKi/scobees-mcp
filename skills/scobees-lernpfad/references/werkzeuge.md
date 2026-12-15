@@ -1,4 +1,4 @@
-# Werkzeuge des Servers scobees-mcp (Stand 0.1.20)
+# Werkzeuge des Servers scobees-mcp (Stand 0.1.21)
 
 Parameternamen sind verbindlich; der Server weist unbekannte Namen und ungültige Werte mit einer Fehlermeldung ab (Alias: `abgabeform` → `abgabeformen`). Die Antwort eines Schreibaufrufs enthält die neue `LI-…`-ID, die du für Unterelemente und Material brauchst.
 
@@ -13,7 +13,7 @@ Parameternamen sind verbindlich; der Server weist unbekannte Namen und ungültig
 | `scobees_list_lernpfade` | Bestehende Pfade finden, auch die anderer Lehrkräfte; je Pfad `eigener`, `mitbearbeiter`, `zugewiesen` | `subject_id`, `title`, `page`, `page_size` |
 | `scobees_get_lernpfad` | Baum Gliederungen → Aufgaben mit IDs; an der Wurzel `zugewiesen`, `eigener`, `mitbearbeiter`, die vollständige Beschreibung und bei Lücken `warnung_niveaus` mit `aufgaben_ohne_alle_niveaus`; je Element `hat_titelbild`, je Aufgabe `differenzierungen` | `id` |
 | `scobees_get_aufgabe` | Eine Aufgabe mit Arbeitsblatt als Markdown, Links, Anhängen; liefert `art`, `abgabeformen` (mit `abgabeformen_hinweis`, wenn abgeleitet), `abgabe_regel`, `taskType`, `interne_notiz`, `titelbild`, `lernpfad_zugewiesen`, ATT-IDs der Anhänge und Musterlösungen | `id`, `mit_serlo_json` |
-| `scobees_markdown_vorschau` | Markdown → Serlo-Bausteine ohne Speichern; `warnungen[]` bei Unterstrich-Betonung (wird zu `*…*`) oder `$…$` in einer Lückenantwort (wird abgeschnitten, Serlo zeigt dort nie Formeln) | `markdown` |
+| `scobees_markdown_vorschau` | Markdown → Serlo-Bausteine ohne Speichern; `warnungen[]` bei Unterstrich-Betonung (wird zu `*…*`), bei `$…$` in einer Lückenantwort (wird abgeschnitten, Serlo zeigt dort nie Formeln) und bei einem Kasten, dessen Etikett auf einen eigenen Titel trifft (mit dem Wortlaut, den Lernende sehen, z. B. „Beachte Passt das?“). Dieselben Warnungen liefern die Werkzeuge, die ein Arbeitsblatt schreiben | `markdown` |
 
 ## Anlegen und ändern
 

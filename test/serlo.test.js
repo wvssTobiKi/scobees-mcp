@@ -283,3 +283,55 @@ test(":::abstand zählt nur nach einem Absatz – nach Aufzählung, Überschrift
   assert.equal(spacer(["Text.", ":::abstand", "## Titel"]), 1);
 });
 
+test("Kasten ohne Typ wird blank; der ganze Rest ist der Titel", () => {
+  const box = (md) => markdownToSerlo(md).state.find((x) => x.plugin === "box").state;
+  const b1 = box(":::box Passt das?\nText\n:::");
+  assert.equal(b1.type, "blank");
+  assert.equal(serloToMarkdown({ plugin: "rows", state: [{ plugin: "box", state: b1 }] }).split("\n")[0], ":::box blank Passt das?");
+  assert.equal(markdownToSerlo.warnungen.length, 0);
+  const b2 = box(":::box\nText\n:::");
+  assert.equal(b2.type, "blank");
+  assert.equal(markdownToSerlo.warnungen.length, 0);
+});
+
+test("Kastentypen approach und remember bleiben erhalten; Kopfzeile ohne Titel endet nicht auf ein Leerzeichen", () => {
+  const md = serloToMarkdown(markdownToSerlo(":::box approach\nErst messen.\n:::\n\n:::box remember\nU = R · I\n:::\n\n:::box Note\nText\n:::"));
+  assert.match(md, /^:::box approach\n/m);
+  assert.match(md, /^:::box remember\n/m);
+  assert.match(md, /^:::box note\n/m);
+  assert.equal(markdownToSerlo.warnungen.length, 0);
+});
+
+test("Kasten mit Etikett und eigenem Titel erzeugt eine Warnung mit dem zusammengesetzten Wortlaut", () => {
+  markdownToSerlo(":::box note Passt das?\nText\n:::");
+  assert.equal(markdownToSerlo.warnungen.length, 1);
+  assert.match(markdownToSerlo.warnungen[0], /„Beachte Passt das\?“/);
+  assert.match(markdownToSerlo.warnungen[0], /:::box blank Passt das\?/);
+  markdownToSerlo(":::box example **Ihr** Auftrag\nText\n:::");
+  assert.match(markdownToSerlo.warnungen[0], /„Beispiel Ihr Auftrag“/);
+  markdownToSerlo(":::box approach So gehst du vor\nText\n:::");
+  assert.match(markdownToSerlo.warnungen[0], /„Vorgehen So gehst du vor“/);
+});
+
+test("Keine Kasten-Warnung ohne Titel, bei blank und bei einem Titel, der das Etikett mit Gedankenstrich fortsetzt", () => {
+  for (const md of [
+    ":::box note\nText\n:::",
+    ":::box blank Ihr Auftrag\nText\n:::",
+    ":::box attention – Kurzschlussgefahr\nText\n:::",
+    ":::box example - Spannungsteiler\nText\n:::",
+    "> Zitat der Teamleitung",
+  ]) {
+    markdownToSerlo(md);
+    assert.equal(markdownToSerlo.warnungen.length, 0, md);
+  }
+  const b = markdownToSerlo(":::box attention – Kurzschlussgefahr\nText\n:::").state[0].state;
+  assert.equal(b.type, "attention");
+  assert.match(JSON.stringify(b.title), /– Kurzschlussgefahr/);
+});
+
+test("Kastentyp warning bleibt lesbar, meldet aber, dass scobees ihn nicht kennt", () => {
+  const md = serloToMarkdown(markdownToSerlo(":::box warning Achtung\nText\n:::"));
+  assert.match(md, /:::box warning Achtung/);
+  assert.equal(markdownToSerlo.warnungen.length, 1);
+  assert.match(markdownToSerlo.warnungen[0], /attention/);
+});

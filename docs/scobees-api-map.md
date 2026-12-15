@@ -499,3 +499,12 @@ Folgen für Vorlagen:
 **Neuer Endpunkt, nicht benutzt.** `POST lerninput/{id}/copy-task-into/{parentId}` (im Code `copyTaskIntoParent`) steht neben `copy-into` (Ziel muss die Wurzel sein) und `move-into`. Dem Namen nach kopiert er eine Aufgabe direkt in eine Gliederung; `scobees_copy_aufgabe` käme dann ohne das anschließende Verschieben aus. Nicht aufgerufen, Antwortform unbekannt.
 
 **Abgabe-Bild auf der Schülerseite.** Die Funktion, die beim Abgeben das Arbeitsblatt als PNG zeichnet, hat denselben Aufbau und dieselben Grenzwerte wie am 25.11. (höchstens Faktor 4, 16384 px Kantenlänge, 16,8 Megapixel) und übergibt der Zeichen-Bibliothek weiterhin keine Einschränkung der Stil-Eigenschaften. Schlägt das Zeichnen oder Hochladen fehl, öffnet die Seite einen Dialog mit „Erneut versuchen“; die Aufgabe gilt dann als nicht abgegeben. Nicht gemessen: Speicherbedarf und Dauer unter v96.1.
+
+## Mitschrift 27 (15.12.2026, v96.1): Kastentypen und ihre Kopfzeile
+
+Aus dem Code der Schülerseite (Baustein `box` des Serlo-Editors), dazu eine Probe-Aufgabe mit allen Typen, die scobees unverändert speichert und zurückgibt; in der Vorschau „Ansicht Lernende“ angesehen.
+
+- Typen des Editors: `blank`, `example`, `quote`, `approach`, `attention`, `remember`, `note`, `definition`, `theorem`, `proof`. Etiketten in der deutschen Oberfläche: Beispiel, Zitat, Vorgehen, Vorsicht, Merke, Beachte, Definition, Satz, Beweis; `blank` hat keines.
+- Kopfzeile: Symbol und Etikett in einem farbigen Abschnitt (normale Schriftstärke, 6 px Abstand rechts), danach der Titel fett in Schwarz. Kein Trennzeichen dazwischen. Bei `blank` entfällt der farbige Abschnitt ganz. `attention` hat als einziger Typ einen eigenen Rahmen und eine eigene Etikettfarbe.
+- Ein unbekannter Typ (z. B. `warning`) wird gespeichert, hat aber weder Symbol noch Etikett; der Titel steht um den Abstand des leeren Etiketts eingerückt.
+- `anchorId` bleibt leer; der Server setzt es nicht.
