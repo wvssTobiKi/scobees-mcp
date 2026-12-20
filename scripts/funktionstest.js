@@ -81,7 +81,7 @@ const MARKDOWN = [
   "| Größe | Wert |", "| --- | --- |", "| Widerstand | 10 kΩ |", "",
   ":::box note", "Kastentext", ":::", "",
   ":::box approach", "Erst messen, dann rechnen.", ":::", "",
-  ":::box remember – Ohmsches Gesetz", "Spannung ist Widerstand mal Strom.", ":::", "",
+  ":::box remember", "**Ohmsches Gesetz**", "", "Spannung ist Widerstand mal Strom.", ":::", "",
   ":::box Eigener Titel", "Kasten ohne Typ.", ":::", "",
   ":::box example Ihr Auftrag", "Etikett und Titel stoßen zusammen.", ":::", "",
   ":::spoiler Lösung", "Zeile eins", "Zeile zwei", ":::", "",
@@ -163,7 +163,7 @@ async function main() {
       must(md.includes("10 kΩ"), "geschütztes Leerzeichen verloren");
       must(md.includes("unit: V") && md.includes("≠ 41 :: knapp daneben"), "quiz-input nicht verlustfrei");
       must(md.includes("Zeile eins\n\nZeile zwei"), "Zeilen im Spoiler zusammengezogen");
-      for (const kopf of [":::box note\n", ":::box approach\n", ":::box remember – Ohmsches Gesetz\n", ":::box blank Eigener Titel\n", ":::box example Ihr Auftrag\n"]) must(md.includes(kopf), `Kasten nicht verlustfrei: ${JSON.stringify(kopf)}`);
+      for (const kopf of [":::box note\n", ":::box approach\n", ":::box remember\n**Ohmsches Gesetz**\n", ":::box blank Eigener Titel\n", ":::box example Ihr Auftrag\n"]) must(md.includes(kopf), `Kasten nicht verlustfrei: ${JSON.stringify(kopf)}`);
       must(md.includes("[[Ampere|A]]") && md.includes("+ Ohm"), "Lückentexte nicht verlustfrei");
       must(/Text zum ersten Schritt\.\n\n:::abstand\n\n\*\*Schritt 2: Titel\*\*/.test(md), "Abstand nicht als :::abstand zurückgelesen");
       must(JSON.stringify(a.serlo_json).includes(String.fromCharCode(0x200e)), "Abstandsabsatz fehlt im gespeicherten Dokument");

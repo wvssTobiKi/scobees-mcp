@@ -165,3 +165,24 @@ Entscheidungen:
 Geprüft am 20.12.2026 gegen scobees 97.0: scobees speichert einen HTML-Kommentar und `display:none` in der Beschreibung einer Aufgabe unverändert und liefert beides zurück; verborgener Text ist also ein tatsächlich offener Weg, und der Server meldet ihn. In den eigenen Lernpfaden des Testkontos (212 Elemente) schlägt die Erkennung nirgends an.
 
 Nicht geprüft: wie Claude Desktop die Einstufung anzeigt und wie die Einstellung „Ordner für Uploads“ im Dialog der Erweiterung aussieht (beides sieht nur die Lehrkraft).
+
+## 20.12.2026 – Kastenkopf: nie Etikett und Titel zugleich (0.1.23)
+
+Anlass: Nach der Umstellung auf `blank` (0.1.21) fiel der Lehrkraft auf, dass ein Kasten mit eigenem Titel als einziger kein Symbol hat. Zwei Anläufe am selben Tag haben nicht getragen und sind wieder zurückgenommen:
+
+1. Ein Zeichen (🚩) vor jedem eigenen Titel. Ergebnis: das Zeichen stand an fast hundert Kästen und sagte an keinem etwas; der Auftrag sah aus wie eine Randbemerkung. Die Lehrkraft: kein Symbol-Overkill.
+2. Etikett behalten und den Titel mit Gedankenstrich anschließen (Regel aus 0.1.21). Ergebnis: Der Wortlaut stimmt, das Bild nicht. scobees setzt das Etikett farbig und normal, den Titel schwarz und fett in dieselbe Zeile; genau das war der Ausgangspunkt der Übergabe vom 15.12.
+
+Geprüft in „Ansicht Lernende“ (scobees 97.0): Etikett und Titel in einer Zeile; Titel als fette erste Zeile im Kasten; Titel als fetter Satzanfang; Zeilenumbruch im Titel (scobees speichert ihn, zeigt aber eine Zeile); Titel ohne Etikett; `🚩`, `✅` und `🎯` am Titelanfang.
+
+Entscheidungen der Lehrkraft:
+
+- Im Kastenkopf steht nie beides. Eine eigene Überschrift in einem Kasten mit Etikett ist die fette erste Zeile im Kasten.
+- Der Auftrag bekommt 🎯 vor dem Titel, als einziges eigenes Zeichen. Andere Kästen mit eigenem Titel bleiben ohne Zeichen.
+- Der Umwandler stellt nichts selbst um; der Server warnt.
+
+Bestehende Arbeitsblätter: umgestellt wurde direkt im Serlo-Dokument, nicht über Markdown, damit kein anderer Baustein durch die Rückübersetzung läuft. Die fette Zeile wird als erster Absatz in den ersten Textbaustein des Kastens gesetzt (so erzeugt es auch der Umwandler; die Zeile steht dann ohne Abstand über dem Text). Vor jedem Lauf gesichert, danach zurückgelesen: außerhalb der Kästen unverändert, je Kasten derselbe Wortlaut.
+
+Lehre für den Ablauf: Gestaltungsfragen erst an einer Beispiel-Aufgabe im Testfach zeigen und entscheiden lassen, dann in zugewiesenen Lernpfaden ändern.
+
+Nicht geprüft: das Aussehen von 🎯 auf dem iPad (Emoji-Schrift des Geräts).

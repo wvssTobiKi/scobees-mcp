@@ -307,18 +307,22 @@ test("Kasten mit Etikett und eigenem Titel erzeugt eine Warnung mit dem zusammen
   assert.equal(markdownToSerlo.warnungen.length, 1);
   assert.match(markdownToSerlo.warnungen[0], /„Beachte Passt das\?“/);
   assert.match(markdownToSerlo.warnungen[0], /:::box blank Passt das\?/);
+  assert.match(markdownToSerlo.warnungen[0], /\*\*Passt das\?\*\*/);
+  markdownToSerlo(":::box attention – Kurzschlussgefahr\nText\n:::");
+  assert.equal(markdownToSerlo.warnungen.length, 1, "auch ein Titel mit Gedankenstrich steht in der Zeile des Etiketts");
+  assert.match(markdownToSerlo.warnungen[0], /\*\*Kurzschlussgefahr\*\*/);
   markdownToSerlo(":::box example **Ihr** Auftrag\nText\n:::");
   assert.match(markdownToSerlo.warnungen[0], /„Beispiel Ihr Auftrag“/);
   markdownToSerlo(":::box approach So gehst du vor\nText\n:::");
   assert.match(markdownToSerlo.warnungen[0], /„Vorgehen So gehst du vor“/);
 });
 
-test("Keine Kasten-Warnung ohne Titel, bei blank und bei einem Titel, der das Etikett mit Gedankenstrich fortsetzt", () => {
+test("Keine Kasten-Warnung ohne Titel, bei blank und bei einer Überschrift als fetter erster Zeile im Kasten", () => {
   for (const md of [
     ":::box note\nText\n:::",
     ":::box blank Ihr Auftrag\nText\n:::",
-    ":::box attention – Kurzschlussgefahr\nText\n:::",
-    ":::box example - Spannungsteiler\nText\n:::",
+    ":::box blank 🎯 Ihr Auftrag\nText\n:::",
+    ":::box attention\n**Kurzschlussgefahr**\n\nText\n:::",
     "> Zitat der Teamleitung",
   ]) {
     markdownToSerlo(md);

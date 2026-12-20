@@ -54,8 +54,6 @@ const BOX_LABEL = {
   note: "Beachte", definition: "Definition", theorem: "Satz", proof: "Beweis",
 };
 const BOX_TYPES = [...Object.keys(BOX_LABEL), "warning"];
-// Ein Titel, der mit einem Gedankenstrich beginnt, setzt das Etikett fort („Vorsicht – Kurzschlussgefahr“).
-const titleContinuesLabel = (title) => /^[–—-]\s/.test(title);
 const warn = (msg) => { if (!_warn.includes(msg)) _warn.push(msg); };
 // Medienspeicher des Serlo-Editors (dorthin lädt scobees_upload_bild) und scobees selbst.
 const BILD_HOSTS = ["serlo.org", "scobees.com"];
@@ -194,10 +192,11 @@ function parseBlocks(lines) {
         const title = ((known ? m[3] : rest) || "").trim();
         const label = BOX_LABEL[type];
         if (type === "warning") warn("Kastentyp „warning“ kennt scobees nicht: Der Kasten erscheint ohne Etikett und ohne Symbol wie „blank“. Für Warnungen „attention“ nehmen (Etikett „Vorsicht“).");
-        if (label && title && !titleContinuesLabel(title)) {
+        if (label && title) {
           const plain = title.replace(/[*_`$]/g, "");
-          warn(`Kasten erscheint mit der Überschrift „${label} ${plain}“: scobees setzt das Etikett des Typs „${type}“ ohne Trennzeichen vor den Titel. ` +
-            `Liest sich das nicht wie eine Überschrift, den Typ „blank“ nehmen (:::box blank ${plain}) oder den Titel mit einem Gedankenstrich beginnen (:::box ${type} – …).`);
+          const kern = plain.replace(/^[–—-]\s*/, "");
+          warn(`Kasten erscheint mit der Überschrift „${label} ${plain}“: scobees setzt das Etikett des Typs „${type}“ in derselben Zeile vor den Titel, in zwei Schriftarten. ` +
+            `Im Kastenkopf soll nur eines stehen: den Titel als fette erste Zeile in den Kasten nehmen (:::box ${type}, darunter **${kern}** und eine Leerzeile) oder das Etikett weglassen (:::box blank ${kern}).`);
         }
         items.push(P("box", { type, title: textP(title), anchorId: "", content: inner }));
       }
