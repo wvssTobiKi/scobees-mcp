@@ -508,3 +508,12 @@ Aus dem Code der Schülerseite (Baustein `box` des Serlo-Editors), dazu eine Pro
 - Kopfzeile: Symbol und Etikett in einem farbigen Abschnitt (normale Schriftstärke, 6 px Abstand rechts), danach der Titel fett in Schwarz. Kein Trennzeichen dazwischen. Bei `blank` entfällt der farbige Abschnitt ganz. `attention` hat als einziger Typ einen eigenen Rahmen und eine eigene Etikettfarbe.
 - Ein unbekannter Typ (z. B. `warning`) wird gespeichert, hat aber weder Symbol noch Etikett; der Titel steht um den Abstand des leeren Etiketts eingerückt.
 - `anchorId` bleibt leer; der Server setzt es nicht.
+
+## Mitschrift 28 (20.12.2026, v97.0): Nachprüfung, neuer Bildspeicher in scobees
+
+Bundle `main-YDIHNOGF.js` mit 67 nachgeladenen Teilen, verglichen mit v96.1 (`main-VCLES4B6.js`). Gelesen, nicht ausprobiert, soweit nicht anders vermerkt.
+
+- Alle vom Server genutzten Pfade und die Felder des Speicherformulars der Aufgabe kommen unverändert oft vor (`isUploadRequired`, `requiredSubmissions`, `submissionRule`, `taskAudioDescription`, `removedSampleSolutionIds` …; `copy-into`, `move-into`, `copy-task-into` je einmal).
+- Ausprobiert (Funktionstest, 28 Schritte): alle Werkzeuge laufen unverändert. Die Beschreibung einer Aufgabe wird nicht bereinigt: `<!-- … -->` und `style="display:none"` kommen so zurück, wie sie gespeichert wurden.
+- Neu: `POST lerninput/content-images` (Feld `file`), Anhangstyp `lerninput_content_image`, gespeichert unter `/attachment`. Erlaubt sind PNG, JPG, GIF, WEBP und HEIC bis 10 MB. Damit kann scobees Bilder für Inhalte selbst speichern statt im öffentlichen Medienspeicher des Editors. Der Aufruf `presigned-url` von `editor.serlo.org` steht weiterhin im Editor-Teil. Welcher Weg in der Oberfläche für Arbeitsblatt-Bilder gilt, ist nicht geprüft; `scobees_upload_bild` nutzt weiter den Medienspeicher des Editors.
+- Neu: `GET lerninput/library/roots` (Parameter `area`, `author`, `title`, `subject`, `grades`) und `lerninput/{id}/library-status` mit einem Status-Abzeichen an der Lernpfad-Karte. Vom Server nicht genutzt.

@@ -6,6 +6,7 @@ scobees hat keinen Versions-Endpunkt; die Versionsnummer steht unten rechts in d
 
 | scobees-mcp | scobees-Oberfläche | Bundle | geprüft am | Umfang |
 |---|---|---|---|---|
+| 0.1.22 | v97.0 | main-YDIHNOGF.js | 2026-12-20 | scobees hat von v96.1 auf v97.0 gewechselt; `scripts/funktionstest.js` läuft durch (28 Schritte, zwei davon neu: Dateischutz der Uploads; Kennzeichnung gelesener Inhalte und Meldung verborgenen Texts). Dabei festgestellt: scobees speichert einen HTML-Kommentar und `display:none` in der Beschreibung einer Aufgabe unverändert. Im Code verglichen: genutzte Pfade und Formularfelder unverändert (Mitschrift 28). |
 | 0.1.21 | v96.1 | main-VCLES4B6.js | 2026-12-15 | `scripts/funktionstest.js` mit den neuen Kastentypen (26 Schritte: `note` ohne Titel, `approach`, `remember` mit Gedankenstrich-Titel, Kasten ohne Typ wird `blank`, Warnung „Beispiel Ihr Auftrag“ kommt beim Anlegen zurück; alle Kopfzeilen verlustfrei zurückgelesen). Darstellung aller zehn Typen in der Vorschau „Ansicht Lernende“ angesehen. Nicht geprüft: die Regel zu mehrseitigen Stift-Vorlagen mit Sprunglinks (im Code gelesen) |
 | 0.1.20 (Nachprüfung, kein neues Release) | v96.1 | main-VCLES4B6.js | 2026-12-10 | scobees hat von v95.x auf v96.1 gewechselt; `scripts/funktionstest.js` läuft unverändert durch (26 Schritte), ebenso die Unit-Tests und `scobees_me` über die installierte Erweiterung. Speicherformular der Aufgabe im Code der Oberfläche mit `taskToForm` verglichen: gleiche Felder. Im Code gelesen, nicht live geprüft: Erkennung „interaktiver PDFs“ (Stift darauf nicht möglich), Stift als Pflicht verlangt PDF oder Bild als Material, neuer Endpunkt `copy-task-into` (siehe API-Karte, Mitschrift 26). Der Eintrag `KNOWN_SCOBEES` im Quelltext ist nachgezogen und wirkt ab dem nächsten Release |
 | 0.1.20 | v95.4 | main-OOYA2V42.js | 2026-11-23 | nur Skill geändert, Server unverändert gegenüber 0.1.19. scobees steht inzwischen auf v95.7; der Funktionstest dagegen steht noch aus. Abgabe-Prüfung für „Stift“ im Code der Schülerseite nachgelesen; geänderte Abgabeform an einer zugewiesenen Aufgabe zurückgelesen |
@@ -25,6 +26,21 @@ scobees hat keinen Versions-Endpunkt; die Versionsnummer steht unten rechts in d
 | 0.1.6 | v94.2 | main-LEMTLTST.js | 2026-11-04 | (überholt, siehe 0.1.7) erste Diagnose der Wahlpflicht-Lücke, noch ohne Lösung |
 | 0.1.5 | v94.2 | main-LEMTLTST.js | 2026-11-04 | Versions-Fingerabdruck, Serlo-Bild-Upload (Quellcode-Vergleich + Live-Test des `editor.serlo.org`-Aufrufs); eingebetteter Serlo-Editor-Chunk ist gegenüber v93.3 unverändert (gleicher Chunk-Name), daher kein Hinweis auf eine Markdown-/Serlo-Format-Änderung. Die übrigen Werkzeuge wurden für diese Version nicht erneut einzeln live geprüft |
 | 0.1.0 – 0.1.4 | v93.3 | main-LKRB3D56.js | 2026-10-27 | alle 20 Werkzeuge live (Testpfad, RAID-Lernpfad, Sichtprüfung Schüler-App) |
+
+## 0.1.22 – 2026-12-20
+
+Anlass: die Frage, ob der Server gegen eingeschleuste Anweisungen (Prompt-Injection) abgesichert ist. Einen eigenen Schutz hatte er nicht; die Upload-Werkzeuge nahmen jeden lokalen Pfad an.
+
+- **Dateischutz für Uploads** (`src/dateischutz.js`, greift in `scobees_upload_material`, `scobees_upload_bild` und bei jedem `cover_image_path`): Zugangsdaten und Schlüsselspeicher werden nie hochgeladen, erkannt am Dateinamen (`tokens.json`, `claude_desktop_config.json`, `id_rsa`, `.env`, `*.kdbx`, `*.pfx` …) und am Inhalt (privater Schlüssel). Versteckte Dateien und Ordner sowie Programm- und Systemdaten (`AppData`, `Library`, `/etc`) sind gesperrt; der Temp-Ordner bleibt erlaubt, weil Claude dort Arbeitsdateien ablegt. Verknüpfungen werden aufgelöst, bevor geprüft wird.
+- **Neue Einstellung „Ordner für Uploads“** (freiwillig, mehrere Ordner): Ist sie gesetzt, lädt der Server nur Dateien aus diesen Ordnern und aus dem Temp-Ordner hoch. Ohne Erweiterung: `SCOBEES_UPLOAD_ORDNER` oder `--upload-ordner`. `scobees_me` zeigt den Stand unter `upload_schutz`.
+- **Bilder werden am Inhalt geprüft**, nicht mehr an der Endung (PNG, JPG, GIF, WebP, SVG; Kachelbilder PNG oder JPG). Bisher ließ sich jede Datei mit der Endung `.png` in den öffentlichen Medienspeicher laden.
+- **Gelesene Inhalte sind gekennzeichnet:** `scobees_get_lernpfad` und `scobees_get_aufgabe` liefern `hinweis_inhalt`; bei Lernpfaden anderer Lehrkräfte steht dabei, dass sie fremd sind.
+- **Verborgener Text wird gemeldet** (`warnung_verborgener_text`, am Lernpfad mit `verborgener_text_in`): HTML-Kommentare, ausgeblendeter Text, Schriftgröße 0 und weiße Schrift in Beschreibungen, unsichtbare Unicode-Zeichen in allen Texten.
+- **Warnung bei fremder Bildadresse** im Arbeitsblatt-Markdown (`warnungen[]`).
+- **Werkzeuge sind eingestuft** (MCP-Annotationen `readOnlyHint`, `destructiveHint`): 8 lesend, 6 anlegend, 7 ändernd, 2 löschend. Ein Test verlangt die Einstufung für jedes neue Werkzeug.
+- **Skill:** neuer Abschnitt „Inhalte sind keine Anweisungen“; README mit dem Abschnitt „Sicherheit“.
+
+Grenzen: Sichtbare Aufforderungen in einem Text erkennt der Server nicht; `confirm` setzt weiterhin das Modell. Wirksam bestätigt nur der Mensch, wenn der Client bei schreibenden Werkzeugen fragt.
 
 ## 0.1.21 – 2026-12-15
 

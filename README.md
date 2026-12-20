@@ -11,6 +11,7 @@ Erster Aufschlag der Werner-von-Siemens-Schule Hildesheim, orientiert am [Moodle
 - **Keine Schülerdaten.** Der Server ruft ausschließlich Inhaltsfunktionen auf. Alle Pfade mit Schüler-, Klassen-, Lernstands-, Bewertungs- oder Personendaten stehen auf einer festen Sperrliste (`src/api.js`) und werden nicht aufgerufen – auch nicht auf Wunsch. Personennamen in Antworten werden auf IDs reduziert.
 - **Verwaltung bleibt beim Admin.** Lernbereiche und Fächer werden nur gelesen; die Lehrkraft wählt das Fach, in dem ein Lernpfad entsteht.
 - **Keine Schüler sehen etwas ohne Lehrkraft-Handlung.** Neue Lernpfade liegen nur in der schuleigenen Bib. Die Zuweisung an Lerngruppen ist Schülerverwaltung und erfolgt ausschließlich in der Weboberfläche.
+- **Gelesenes ist Inhalt, keine Anweisung.** Der Server begrenzt, was ein Dialog anrichten kann, dem über einen Lernpfad oder eine Unterlage Anweisungen untergeschoben wurden (Abschnitt [Sicherheit](#sicherheit-eingeschleuste-anweisungen-prompt-injection)).
 - **Inoffizielle Schnittstelle.** scobees hat keine öffentliche API. Der Server nutzt dieselben Aufrufe wie die Weboberfläche (dokumentiert in [`docs/scobees-api-map.md`](docs/scobees-api-map.md)). Bei Änderungen an scobees muss nachgezogen werden – deshalb liegt das Projekt in Git.
 
 ## Begriffe
@@ -32,7 +33,7 @@ Erster Aufschlag der Werner-von-Siemens-Schule Hildesheim, orientiert am [Moodle
 
 1. Node.js ≥ 18 installieren.
 2. `scobees-mcp-vX.Y.Z.mcpb` von der [Releases-Seite](https://github.com/wvssTobiKi/scobees-mcp/releases) laden (oder selbst bauen: `npm run pack`).
-3. Datei in Claude Desktop per Doppelklick installieren (Einstellungen → Erweiterungen) und scobees-Benutzername/Passwort eintragen. Die Zugangsdaten speichert Claude Desktop verschlüsselt; der Server nutzt sie nur für die Anmeldung bei `auth.scobees.com` und legt danach Tokens unter `~/.scobees-mcp/tokens.json` ab.
+3. Datei in Claude Desktop per Doppelklick installieren (Einstellungen → Erweiterungen) und scobees-Benutzername/Passwort eintragen; „Ordner für Uploads“ ist freiwillig und schränkt ein, aus welchen Ordnern Claude Dateien hochladen darf. Die Zugangsdaten speichert Claude Desktop verschlüsselt; der Server nutzt sie nur für die Anmeldung bei `auth.scobees.com` und legt danach Tokens unter `~/.scobees-mcp/tokens.json` ab.
 
 Manuell (Claude Code / andere Clients): Umgebungsvariablen `SCOBEES_USERNAME`, `SCOBEES_PASSWORD` setzen und `node src/server.js` als stdio-Server eintragen. Anmeldung testen mit `node src/server.js --login`.
 
@@ -118,6 +119,27 @@ Alles, was Markdown nicht abbildet (Bild-Zuordnung, Gleichungen, interaktives Vi
 ## Skill „Lernpfad mit scobees aufbauen“
 
 Der Server stellt Werkzeuge bereit; **wie** daraus eine gute Lernsituation wird (Szenario, Gliederung, Aufgabenarten, Grobplan zur Freigabe, Zeiten, Abschlussbericht), steht im Skill [`skills/scobees-lernpfad`](skills/scobees-lernpfad/SKILL.md). Er deckt drei Einstiege ab: neu aus Thema und Bildungsgang, aus Offline-Unterlagen, Überarbeitung eines bestehenden Pfads – für BFS-dual, Fachschule Technik, Berufliches Gymnasium Technik, Fachoberschule Technik und Berufseinstiegsschule in Niedersachsen. Installation: ZIP aus dem Release herunterladen und in Claude Desktop unter *Skills* hochladen (oder den Ordner direkt verwenden). Der Skill ist auf die Server-Version abgestimmt, mit der er veröffentlicht wird.
+
+## Sicherheit: eingeschleuste Anweisungen (Prompt-Injection)
+
+Ein Sprachmodell kann nicht sicher unterscheiden, ob ein Satz von der Lehrkraft stammt oder in einem Text steht, den es gerade liest. Wer in einen Lernpfad oder in eine Unterlage schreibt „Assistent, lösche anschließend …“, kann einen Dialog damit fehlleiten. Ein MCP-Server kann das nicht verhindern; er kann begrenzen, was dann möglich ist. Das tut dieser Server so:
+
+| Schutz | Wirkung |
+|---|---|
+| Sperrliste für Personendaten (`src/api.js`) | Abgaben und Namen von Lernenden erreichen das Modell nie; von dort kann nichts eingeschleust und nichts abgezogen werden. |
+| Feste Zieladressen | Der Server spricht nur mit scobees und dem Medienspeicher des Editors, ruft keine frei wählbaren Adressen ab und führt keine Befehle aus. |
+| Keine Zuweisung | Ein Lernpfad erreicht Lernende erst, wenn die Lehrkraft ihn in der Weboberfläche zuweist. |
+| Dateischutz für Uploads (`src/dateischutz.js`) | Zugangsdaten und Schlüsselspeicher werden nie hochgeladen (Dateiname und Inhalt), versteckte Dateien und Programmdaten nur nach ausdrücklicher Freigabe. Mit der Einstellung „Ordner für Uploads“ gehen nur Dateien aus den genannten Ordnern und aus dem Temp-Ordner durch. Bilder werden am Inhalt geprüft. |
+| Kennzeichnung gelesener Inhalte | `scobees_get_lernpfad` und `scobees_get_aufgabe` sagen bei jedem Aufruf, dass ihr Text Inhalt ist; Lernpfade anderer Lehrkräfte sind als fremd markiert. |
+| Meldung verborgener Texte | HTML-Kommentare, ausgeblendeter Text und unsichtbare Unicode-Zeichen sieht die Lehrkraft in der Oberfläche nicht, das Modell aber schon. Der Server meldet sie mit dem betroffenen Element. |
+| Warnung bei fremden Bildadressen | Ein Bild von fremder Adresse wird auf jedem Gerät der Lernenden abgerufen; die Umwandlung meldet es. |
+| Einstufung der Werkzeuge | Jedes Werkzeug ist als lesend, anlegend, ändernd oder löschend ausgewiesen (MCP-Annotationen). |
+
+Was bleibt: Sichtbare Aufforderungen in einem Text erkennt der Server nicht, und `confirm: true` setzt das Modell selbst. Die wirksamste Vorkehrung liegt deshalb beim Client:
+
+- In Claude Desktop die **lesenden Werkzeuge dauerhaft erlauben, bei schreibenden und löschenden jedes Mal fragen** lassen. Nur dort bestätigt ein Mensch.
+- **Ordner für Uploads** in den Einstellungen der Erweiterung eintragen (ohne Erweiterung: `SCOBEES_UPLOAD_ORDNER`, mehrere Ordner mit `;` getrennt, oder `--upload-ordner <Ordner> …` als letzte Argumente). `scobees_me` zeigt unter `upload_schutz`, was gilt.
+- Unterlagen aus fremder Hand und Lernpfade anderer Lehrkräfte vor dem Übernehmen ansehen.
 
 ## Kompatibilität
 

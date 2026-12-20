@@ -57,6 +57,8 @@ const BOX_TYPES = [...Object.keys(BOX_LABEL), "warning"];
 // Ein Titel, der mit einem Gedankenstrich beginnt, setzt das Etikett fort („Vorsicht – Kurzschlussgefahr“).
 const titleContinuesLabel = (title) => /^[–—-]\s/.test(title);
 const warn = (msg) => { if (!_warn.includes(msg)) _warn.push(msg); };
+// Medienspeicher des Serlo-Editors (dorthin lädt scobees_upload_bild) und scobees selbst.
+const BILD_HOSTS = ["serlo.org", "scobees.com"];
 
 // ── Inline-Markdown → Slate-Knoten ───────────────────────────────────────────
 function inline(src) {
@@ -214,6 +216,14 @@ function parseBlocks(lines) {
     m = t.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
     if (m) {
       flushText();
+      // Ein Bild von fremder Adresse wird beim Öffnen auf jedem Gerät der Lernenden abgerufen: Der Betreiber sieht jeden
+      // Abruf, und über die Adresse lassen sich Angaben nach außen tragen. Eigene Bilder liegen im Medienspeicher des Editors.
+      const host = (m[2].match(/^[a-z][a-z0-9+.-]*:\/\/([^/?#]+)/i) || [])[1];
+      if (!host && !/^(data:image\/|\/)/i.test(m[2])) warn(`Bildadresse „${m[2].slice(0, 80)}“ ist keine vollständige Web-Adresse; das Bild wird nicht angezeigt. Bilder mit scobees_upload_bild hochladen.`);
+      else if (host && !BILD_HOSTS.some((h) => host.toLowerCase() === h || host.toLowerCase().endsWith("." + h))) {
+        warn(`Bild wird von der fremden Adresse „${host}“ geladen: Jedes Gerät der Lernenden ruft sie beim Öffnen des Arbeitsblatts ab${/[?&][^=]+=/.test(m[2]) ? ", samt den Angaben hinter dem Fragezeichen" : ""}. ` +
+          "Eigene Bilder mit scobees_upload_bild hochladen; eine fremde Adresse nur verwenden, wenn die Lehrkraft sie genannt hat.");
+      }
       items.push(P("image", { src: m[2], caption: textP(m[1] || "") }));
       i++;
       continue;

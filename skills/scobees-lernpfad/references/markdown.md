@@ -1,4 +1,4 @@
-# Markdown für interaktive Arbeitsblätter (scobees-mcp 0.1.21)
+# Markdown für interaktive Arbeitsblätter (scobees-mcp 0.1.22)
 
 Der Server übersetzt Markdown in das Dokumentformat des Serlo-Editors. Was hier steht, ist live geprüft. Unsicheres vorher mit `scobees_markdown_vorschau` testen – das Werkzeug meldet in `warnungen[]`, wenn eine Umwandlung zwar gelingt, aber nicht ganz das zeigt, was der Quelltext nahelegt (siehe unten bei Kästen, bei Betonung und bei `quiz-blanks`).
 
@@ -181,5 +181,6 @@ Das Arbeitsblatt belegt nur die linke Hälfte des Bildschirms; rechts stehen Zei
 - Keine Bild-Zuordnung per Markdown (nur Serlo-JSON).
 - Keine Rückmeldung je Lücke bei Lückentexten.
 - Bilder liegen öffentlich bei Serlo.
+- Ein Bild von einer fremden Adresse (nicht aus `scobees_upload_bild`) wird beim Öffnen auf jedem Gerät der Lernenden abgerufen; die Umwandlung meldet es in `warnungen[]`. Nur verwenden, wenn die Lehrkraft die Adresse genannt hat.
 - Das Arbeitsblatt erscheint in der Schüler-Kachel immer als „Serlo-Inhalt“ (kein Namensfeld).
 - H5P-Dateien kann scobees nicht abspielen; gehostete H5P-Inhalte als Link an der Aufgabe (`links`) sind noch nicht geprüft.

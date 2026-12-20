@@ -338,6 +338,45 @@ async function main() {
       const v = await tool("scobees_markdown_vorschau")({ markdown: "Echte _Betonung_.\n\n```quiz-blanks-dnd\nFormel [[$U=RI$]].\n```" });
       must(v.warnungen && v.warnungen.length === 2, `Warnungen: ${JSON.stringify(v.warnungen)}`);
     });
+    await step("Dateischutz (Uploads werden vor dem Senden geprüft)", async () => {
+      // Dateien, die ein fehlgeleiteter Dialog hochladen könnte: Zugangsdaten, ein Text mit Bild-Endung, eine versteckte Datei.
+      const geheim = path.join(tmp, "tokens.json"), keinBild = path.join(tmp, "notiz.png"), versteckt = path.join(tmp, ".intern.txt");
+      fs.writeFileSync(geheim, "{}"); fs.writeFileSync(keinBild, "kein Bild\n"); fs.writeFileSync(versteckt, "x\n");
+      const abgelehnt = async (fn, re, was) => {
+        let msg = null;
+        try { await fn(); } catch (e) { msg = String(e.message || e); }
+        must(msg && /Upload abgelehnt/.test(msg) && re.test(msg), `${was}: nicht abgelehnt (${msg || "kein Fehler"})`);
+      };
+      const vorher = (await tool("scobees_get_aufgabe")({ id: taskId })).anhaenge.length;
+      await abgelehnt(() => tool("scobees_upload_material")({ aufgabe_id: taskId, file_path: geheim }), /Zugangsdaten/, "tokens.json als Material");
+      await abgelehnt(() => tool("scobees_upload_material")({ aufgabe_id: taskId, file_path: versteckt }), /versteckte/, "versteckte Datei als Material");
+      await abgelehnt(() => tool("scobees_upload_bild")({ file_path: keinBild }), /kein Bild/, "Text als Bild");
+      await abgelehnt(() => tool("scobees_update_aufgabe")({ id: taskId, cover_image_path: keinBild }), /kein Bild/, "Text als Kachelbild der Aufgabe");
+      await abgelehnt(() => tool("scobees_update_gliederung")({ id: folderId, cover_image_path: keinBild }), /kein Bild/, "Text als Kachelbild der Gliederung");
+      must((await tool("scobees_get_aufgabe")({ id: taskId })).anhaenge.length === vorher, "trotz Ablehnung ist ein Anhang dazugekommen");
+      const me = await tool("scobees_me")({});
+      must(me.upload_schutz && /^(sperrliste|ordnerfreigabe)$/.test(me.upload_schutz.modus), "scobees_me nennt den Upload-Schutz nicht");
+      return `5 Uploads abgelehnt, Modus ${me.upload_schutz.modus}`;
+    });
+    await step("Gelesene Inhalte gekennzeichnet, verborgener Text gemeldet", async () => {
+      let a = await tool("scobees_get_aufgabe")({ id: taskId });
+      const t = await tool("scobees_get_lernpfad")({ id: rootId });
+      must(/keine Anweisung/.test(a.hinweis_inhalt || "") && /keine Anweisung/.test(t.hinweis_inhalt || ""), "hinweis_inhalt fehlt");
+      must(!a.warnung_verborgener_text && !t.warnung_verborgener_text, `Fehlalarm bei gewöhnlichem Inhalt: ${a.warnung_verborgener_text || JSON.stringify(t.verborgener_text_in)}`);
+      // Ob scobees verborgenes HTML überhaupt speichert, entscheidet scobees; gemeldet werden muss, was gespeichert ist.
+      const alt = a.beschreibung_html;
+      await tool("scobees_update_aufgabe")({ id: taskId, description_html: '<p>Sichtbar</p><!-- nicht sichtbar --><p><span style="display:none">verborgen</span></p>' });
+      a = await tool("scobees_get_aufgabe")({ id: taskId });
+      const gespeichert = [/<!--/.test(a.beschreibung_html) && "Kommentar", /display\s*:\s*none/.test(a.beschreibung_html) && "display:none"].filter(Boolean);
+      const baum = await tool("scobees_get_lernpfad")({ id: rootId });
+      if (gespeichert.length) {
+        must(a.warnung_verborgener_text, "verborgener Text in der Beschreibung wird nicht gemeldet");
+        must((baum.verborgener_text_in || []).some((x) => x.id === taskId), "get_lernpfad nennt die Aufgabe mit verborgenem Text nicht");
+      }
+      await tool("scobees_update_aufgabe")({ id: taskId, description_html: alt });
+      must(!(await tool("scobees_get_aufgabe")({ id: taskId })).warnung_verborgener_text, "Warnung bleibt nach dem Zurücksetzen");
+      return gespeichert.length ? `scobees speichert ${gespeichert.join(" und ")}; beides gemeldet` : "scobees entfernt Kommentar und display:none beim Speichern";
+    });
     await step("scobees_upload_bild (externer Serlo-Medienspeicher)", async () => {
       const b = await tool("scobees_upload_bild")({ file_path: FILES.bildA });
       must(/^https?:\/\//.test(b.url || ""), "keine URL erhalten");

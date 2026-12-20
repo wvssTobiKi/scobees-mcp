@@ -149,3 +149,19 @@ Folge: Ohne Typ entsteht `blank`; die Umwandlung warnt mit dem Wortlaut, den Ler
 Geprüft in der Vorschau „Ansicht Lernende“ mit einer Probe-Aufgabe, die jeden Typ einmal enthält: Alle neun Etiketten erscheinen wie in der Tabelle des Skills; das Etikett steht in Farbe und normaler Stärke, der Titel fett in Schwarz direkt dahinter; „Vorsicht – Kurzschlussgefahr“ liest sich als eine Überschrift; `blank` zeigt nur den fetten Titel.
 
 Offen: Bestehende Lernpfade sind nicht durchsucht; die Änderung repariert vorhandene Kästen nicht.
+
+## 20.12.2026: Schutz vor eingeschleusten Anweisungen (0.1.22)
+
+Ausgangslage: Abgaben von Lernenden kommen wegen der Sperrliste nie ins Modell; die realistischen Quellen für eingeschleuste Anweisungen sind Lernpfade anderer Lehrkräfte im selben Fach und Unterlagen, aus denen ein Lernpfad gebaut wird. Der größte mögliche Schaden lag bei den Upload-Werkzeugen: Sie nahmen jeden lokalen Pfad an, `scobees_upload_bild` legt Dateien öffentlich ab und prüfte nur die Endung.
+
+Entscheidungen:
+
+- Der Schutz sitzt im Server (`src/dateischutz.js`), weil ein Skill-Text einen fehlgeleiteten Dialog nicht bindet. Der Skill sagt zusätzlich, wie mit gelesenen Aufforderungen umzugehen ist.
+- Ohne Ordnerfreigabe gilt eine Sperrliste, keine Erlaubnisliste. Grund: Dateien für einen Lernpfad entstehen an wechselnden Orten (Arbeitsordner von Claude unter dem Temp-Ordner, verbundene Ordner, Downloads); eine Erlaubnisliste als Vorgabe hätte nach dem Update jeden Upload scheitern lassen, bis die Einstellung gesetzt ist. Wer enger fassen will, trägt Ordner ein.
+- Der Temp-Ordner bleibt auch mit Ordnerfreigabe erlaubt, sonst ließen sich im Dialog erzeugte Abbildungen nicht hochladen.
+- Keine Stichwortsuche nach „verdächtigen“ Sätzen: Sie ist leicht zu umgehen und schlägt bei Unterricht über KI falsch an. Gemeldet wird nur, was objektiv verborgen ist. Zeichen ohne Breite zählen erst als Kette von acht, weil einzelne in Emojis und in jeder Abstandszeile (`U+200E`) stehen.
+- `confirm` bleibt, wie es ist: Es verhindert Versehen, keine Absicht. Die Bestätigung durch einen Menschen kann nur der Client leisten; dafür sind die Werkzeuge jetzt eingestuft.
+
+Geprüft am 20.12.2026 gegen scobees 97.0: scobees speichert einen HTML-Kommentar und `display:none` in der Beschreibung einer Aufgabe unverändert und liefert beides zurück; verborgener Text ist also ein tatsächlich offener Weg, und der Server meldet ihn. In den eigenen Lernpfaden des Testkontos (212 Elemente) schlägt die Erkennung nirgends an.
+
+Nicht geprüft: wie Claude Desktop die Einstufung anzeigt und wie die Einstellung „Ordner für Uploads“ im Dialog der Erweiterung aussieht (beides sieht nur die Lehrkraft).

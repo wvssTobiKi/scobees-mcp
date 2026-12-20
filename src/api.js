@@ -5,6 +5,7 @@
  *  1. SPERRLISTE: Pfade mit Schüler-/Personendaten werden gar nicht erst aufgerufen
  *     (auch nicht, wenn ein Werkzeug es versehentlich versucht).
  *  2. FILTER: Personennamen in Antworten (editors, author, uploadedBy …) werden auf IDs reduziert.
+ * Ein dritter liegt in dateischutz.js: Welche lokalen Dateien hochgeladen werden dürfen (fileBlob).
  *
  * Alle Pfade sind in docs/scobees-api-map.md dokumentiert.
  */
@@ -12,6 +13,7 @@
 const fs = require("fs");
 const path = require("path");
 const { getAccessToken } = require("./auth");
+const { checkUpload } = require("./dateischutz");
 
 const API_URL = (process.env.SCOBEES_API_URL || "https://platform-api.scobees.com/api").replace(/\/$/, "");
 const SERLO_MEDIA_URL = process.env.SERLO_MEDIA_URL || "https://editor.serlo.org/media";
@@ -20,7 +22,7 @@ const TEACH_URL = process.env.SCOBEES_TEACH_URL || "https://teach.scobees.com";
 // Mit welcher scobees-Oberfläche dieser Server zuletzt geprüft wurde (siehe CHANGELOG „Kompatibilität“).
 // scobees hat keinen Versions-Endpunkt; die Version steht als Konstante im Frontend-Bundle, dessen Dateiname
 // (main-XXXX.js) sich bei jedem Deploy ändert – ein billiger Fingerabdruck für „hat sich etwas geändert?“.
-const KNOWN_SCOBEES = { version: "96.1", bundle: "main-VCLES4B6.js", checked: "2026-12-10" };
+const KNOWN_SCOBEES = { version: "97.0", bundle: "main-YDIHNOGF.js", checked: "2026-12-20" };
 
 // ── Sperrliste (Schülerdaten, Lernstände, Personenlisten) ────────────────────
 const BLOCKED = [
@@ -105,7 +107,8 @@ function lerninputForm(fields, files = {}) {
   }
   for (const [k, filePath] of Object.entries(files)) {
     if (!filePath) continue;
-    const { blob, name } = fileBlob(filePath);
+    // Einziges Dateifeld dieser Formulare ist das Kachelbild (coverImage) von Lernpfad, Gliederung und Wahlpflichtaufgabe.
+    const { blob, name } = fileBlob(filePath, "kachel");
     fd.append(k, blob, name);
   }
   return fd;
@@ -121,11 +124,13 @@ const MIME = {
   odt: "application/vnd.oasis.opendocument.text", ggb: "application/vnd.geogebra.file",
 };
 
-function fileBlob(filePath) {
-  if (!fs.existsSync(filePath)) throw new Error(`Datei nicht gefunden: ${filePath}`);
+// Jede Datei, die diesen Server verlässt, geht durch fileBlob und damit durch den Dateischutz (dateischutz.js).
+// zweck: "material" | "bild" | "kachel" – Bilder werden zusätzlich am Inhalt geprüft.
+function fileBlob(filePath, zweck = "material") {
+  const resolved = checkUpload(filePath, zweck);
   const ext = path.extname(filePath).slice(1).toLowerCase();
   const type = MIME[ext] || "application/octet-stream";
-  return { blob: new Blob([fs.readFileSync(filePath)], { type }), name: path.basename(filePath), type };
+  return { blob: new Blob([fs.readFileSync(resolved)], { type }), name: path.basename(filePath), type };
 }
 
 // ── Diagnose für den Serlo-Bild-Upload ───────────────────────────────────────
@@ -211,7 +216,7 @@ const api = {
     fd.append("entityId", entityId);
     fd.append("entityType", "Lerninput");
     fd.append("type", type);
-    const { blob, name } = fileBlob(filePath);
+    const { blob, name } = fileBlob(filePath, type === "coverimage" ? "kachel" : "material");
     fd.append("file", blob, name);
     return request("POST", "attachments", { form: fd });
   },
@@ -246,7 +251,7 @@ const api = {
   // (Mitschrift aus dem Lehrer-Bundle, chunk mit dem @serlo/editor-Paket) – kein Scobees-Token beteiligt.
   // Ein Fehler hier betrifft also auch die Weboberfläche, nicht nur diesen Server.
   uploadSerloImage: async (filePath) => {
-    const { blob, type } = fileBlob(filePath);
+    const { blob, type } = fileBlob(filePath, "bild");
     if (!type.startsWith("image/")) throw new Error(`Kein Bild: ${filePath}`);
     const q = new URLSearchParams({ mimeType: type, editorVariant: "unknown", parentHost: "teach.scobees.com" });
     const preUrl = `${SERLO_MEDIA_URL}/presigned-url?${q}`;
@@ -260,6 +265,6 @@ const api = {
 };
 
 module.exports = {
-  api, request, assertAllowed, sanitize, lerninputForm, API_URL, BLOCKED, KNOWN_SCOBEES,
+  api, request, assertAllowed, sanitize, lerninputForm, fileBlob, API_URL, BLOCKED, KNOWN_SCOBEES,
   uploadErrorMessage, maskUrl, SERLO_MEDIA_URL,
 };
