@@ -186,3 +186,16 @@ Bestehende Arbeitsblätter: umgestellt wurde direkt im Serlo-Dokument, nicht üb
 Lehre für den Ablauf: Gestaltungsfragen erst an einer Beispiel-Aufgabe im Testfach zeigen und entscheiden lassen, dann in zugewiesenen Lernpfaden ändern.
 
 Nicht geprüft: das Aussehen von 🎯 auf dem iPad (Emoji-Schrift des Geräts).
+
+## 21.12.2026 – Gelingensnachweis als Aufgabentyp (0.1.24)
+
+Anlass: Die Lehrkraft wollte Gelingensnachweise einbinden, kannte die Funktion aber noch nicht. Überblick in `gelingensnachweise-ueberblick.md`.
+
+Entschieden:
+
+- Der Skill schlägt keinen Gelingensnachweis von sich aus vor. Er hängt an Terminen und Absprachen der Schule, die der Server nicht sieht.
+- Der Server speichert ohne Abgabe. In der Vorschau zeigte ein Gelingensnachweis aus der Weboberfläche „Datei hochladen“ und den Abgabe-Hinweis neben „Antrag stellen“; ohne die Abgabe-Einstellungen bleibt nur „Antrag stellen“. Im Code der Schülerseite hängt der Antrag nicht an einer Abgabe.
+- Keine Termine im Arbeitsblatt: Sie ändern sich, und die Aufgabe zeigt sie selbst.
+- Termine lesen wurde nicht eingebaut: Es bräuchte eine Ausnahme in der Sperrliste, und die Antwort nennt Klassen und Gruppen.
+
+Offen: wie die Schule Gelingensnachweise didaktisch einsetzt (einer je Lernpfad oder mehrere); Test auf der echten Schülerseite.

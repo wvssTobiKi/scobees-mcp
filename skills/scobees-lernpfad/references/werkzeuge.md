@@ -1,4 +1,4 @@
-# Werkzeuge des Servers scobees-mcp (Stand 0.1.23)
+# Werkzeuge des Servers scobees-mcp (Stand 0.1.24)
 
 Parameternamen sind verbindlich; der Server weist unbekannte Namen und ungültige Werte mit einer Fehlermeldung ab (Alias: `abgabeform` → `abgabeformen`). Die Antwort eines Schreibaufrufs enthält die neue `LI-…`-ID, die du für Unterelemente und Material brauchst.
 
@@ -50,7 +50,9 @@ Parameternamen sind verbindlich; der Server weist unbekannte Namen und ungültig
 
 ## Aufgabentyp `aufgabentyp`
 
-`pflicht` (Standard, zählt zum Fortschritt) · `extra` (freiwillige Zusatzaufgabe) · `training` (freiwillige Übung) · `info` (Infobaustein). Andere Werte lehnt scobees ab.
+`pflicht` (Standard, zählt zum Fortschritt) · `extra` (freiwillige Zusatzaufgabe) · `training` (freiwillige Übung) · `info` (Infobaustein) · `gelingensnachweis` (Antrag auf einen Termin statt Abgabe). Andere Werte lehnt scobees ab.
+
+`gelingensnachweis`: `art` und `abgabeformen` gelten nicht, der Server speichert ohne Abgabe und meldet eine mitgeschickte `art` in `warnungen[]`. `scobees_get_aufgabe` gibt statt der Abgabeform das Feld `gelingensnachweis` aus (dazu `gelingensnachweis_warnung`, wenn die Aufgabe aus der Weboberfläche noch Abgabe-Einstellungen trägt), `scobees_get_lernpfad` an der Wurzel `enthaelt_gelingensnachweis`. Nicht in einer Wahlpflichtaufgabe. Termine, Anträge und Ergebnisse erreicht der Server nicht.
 
 ## Status und Sichtbarkeit
 

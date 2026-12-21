@@ -48,7 +48,7 @@ test("Formularfelder werden JSON-kodiert wie in der Weboberfläche", () => {
 test("Aufgabentypen entsprechen dem scobees-Enum (kein „Wahlaufgabe“)", () => {
   const { TOOLS } = require("../src/tools");
   const create = TOOLS.find((t) => t.name === "scobees_create_aufgabe");
-  assert.deepEqual(create.inputSchema.properties.aufgabentyp.enum, ["pflicht", "extra", "training", "info"]);
+  assert.deepEqual(create.inputSchema.properties.aufgabentyp.enum, ["pflicht", "extra", "training", "info", "gelingensnachweis"]);
   assert.equal("wahlaufgabe" in create.inputSchema.properties, false);
 });
 
@@ -353,4 +353,81 @@ test("beschreibung_ersetzungen ist in allen vier update-Werkzeugen angemeldet; s
   }
   const src = require("fs").readFileSync(require("path").join(__dirname, "../src/tools.js"), "utf8");
   assert.match(src, /server: \{ version: pkg\.version/);
+});
+
+test("Gelingensnachweis: eigener Aufgabentyp ohne Abgabe, lesbar ohne irreführende Abgabeform", async () => {
+  const { TOOLS, AUFGABENTYP, abgabeAngaben, hatGelingensnachweis } = require("../src/tools");
+  assert.equal(AUFGABENTYP.gelingensnachweis, "Gelingensnachweis");
+  for (const n of ["scobees_create_aufgabe", "scobees_update_aufgabe"]) {
+    assert.ok(TOOLS.find((t) => t.name === n).inputSchema.properties.aufgabentyp.enum.includes("gelingensnachweis"), `${n} kennt den Typ`);
+  }
+  // So speichert die Weboberfläche einen GN: Abgabe-Einstellungen unsichtbar mit dabei
+  const ausOberflaeche = abgabeAngaben({ taskType: "Gelingensnachweis", kind: "task+upload-optional", isUploadRequired: true, requiredSubmissions: ["file"] });
+  assert.equal(ausOberflaeche.art, null);
+  assert.deepEqual(ausOberflaeche.abgabeformen, []);
+  assert.match(ausOberflaeche.gelingensnachweis, /Antrag auf einen Termin/);
+  assert.match(ausOberflaeche.gelingensnachweis_warnung, /Datei hochladen/);
+  const sauber = abgabeAngaben({ taskType: "Gelingensnachweis", kind: "task", isUploadRequired: false, requiredSubmissions: [] });
+  assert.equal("gelingensnachweis_warnung" in sauber, false);
+  // Andere Typen unverändert
+  const pflicht = abgabeAngaben({ taskType: "Pflichtaufgabe", isUploadRequired: true, requiredSubmissions: ["file"] });
+  assert.equal(pflicht.art, "abgabe_optional");
+  assert.equal("gelingensnachweis" in pflicht, false);
+  // Baum
+  assert.equal(hatGelingensnachweis({ children: [{ children: [{ isLeaf: true, taskType: "Gelingensnachweis" }] }] }), true);
+  assert.equal(hatGelingensnachweis({ children: [{ isLeaf: true, taskType: "Pflichtaufgabe" }] }), false);
+});
+
+test("Gelingensnachweis: Anlegen und Ändern speichern ohne Abgabe, art wird nicht übernommen", async () => {
+  const { api } = require("../src/api");
+  const { TOOLS } = require("../src/tools");
+  const tool = (n) => TOOLS.find((t) => t.name === n).run;
+  const orig = { saveTask: api.saveTask, lerninput: api.lerninput, schoolDiffs: api.schoolDiffs };
+  const gesendet = [];
+  const knoten = {
+    "LI-G": { id: "LI-G", parentId: "LI-R", isLeaf: false, taskType: "nicht spezifiziert" },
+    "LI-W": { id: "LI-W", parentId: "LI-R", isLeaf: false, taskType: "Wahlpflichtaufgabe" },
+    "LI-A": { id: "LI-A", name: "alt", parentId: "LI-G", isLeaf: true, taskType: "Gelingensnachweis", kind: "task+upload-optional", isUploadRequired: true, requiredSubmissions: ["file"], submissionRule: "all" },
+    "LI-P": { id: "LI-P", name: "Pflicht", parentId: "LI-G", isLeaf: true, taskType: "Pflichtaufgabe", kind: "task", isUploadRequired: false, requiredSubmissions: [] },
+  };
+  api.lerninput = async (id) => knoten[id];
+  api.schoolDiffs = async () => [{ id: "T1", name: "Niveau A" }];
+  api.saveTask = async (form) => { gesendet.push(form); return { ...form, id: form.id || "LI-NEU", isLeaf: true }; };
+  try {
+    const r = await tool("scobees_create_aufgabe")({ parent_id: "LI-G", name: "GN", aufgabentyp: "gelingensnachweis", art: "abgabe_pflicht", abgabeformen: ["pen"], arbeitsblatt_markdown: "Text." });
+    const voll = gesendet[gesendet.length - 1];
+    assert.equal(voll.taskType, "Gelingensnachweis");
+    assert.equal(voll.kind, "task");
+    assert.equal(voll.isUploadRequired, false);
+    assert.deepEqual(voll.requiredSubmissions, []);
+    assert.equal(voll.isPenEnabled, false);
+    assert.equal(r.taskType, "Gelingensnachweis");
+    assert.match(r.warnungen.join(" "), /gelten bei einem Gelingensnachweis nicht/);
+    assert.match(r.gelingensnachweis, /Weboberfläche/);
+
+    await assert.rejects(() => tool("scobees_create_aufgabe")({ parent_id: "LI-W", name: "GN", aufgabentyp: "gelingensnachweis" }), /nicht in einer Wahlpflichtaufgabe/);
+
+    // Ausdrücklich gesetzter Typ räumt die Abgabe-Einstellungen der Weboberfläche ab
+    await tool("scobees_update_aufgabe")({ id: "LI-A", aufgabentyp: "gelingensnachweis" });
+    let f = gesendet[gesendet.length - 1];
+    assert.equal(f.kind, "task");
+    assert.deepEqual(f.requiredSubmissions, []);
+    // Ohne den Typ zu nennen bleibt alles, wie es war; art wird an einem GN nicht übernommen
+    const u = await tool("scobees_update_aufgabe")({ id: "LI-A", name: "neu", art: "abgabe_pflicht" });
+    f = gesendet[gesendet.length - 1];
+    assert.equal(f.taskType, "Gelingensnachweis");
+    assert.equal(f.kind, "task+upload-optional");
+    assert.match(u.warnungen.join(" "), /gelten bei einem Gelingensnachweis nicht/);
+    // Pflichtaufgabe wird zum GN: Typ gesetzt, Abgabe aus
+    await tool("scobees_update_aufgabe")({ id: "LI-P", aufgabentyp: "gelingensnachweis" });
+    f = gesendet[gesendet.length - 1];
+    assert.equal(f.taskType, "Gelingensnachweis");
+    assert.equal(f.isUploadRequired, false);
+    // Eine andere Aufgabe behält ihre art
+    await tool("scobees_update_aufgabe")({ id: "LI-P", art: "abgabe_pflicht" });
+    f = gesendet[gesendet.length - 1];
+    assert.equal(f.kind, "task+upload-required");
+  } finally {
+    Object.assign(api, orig);
+  }
 });

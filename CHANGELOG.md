@@ -6,6 +6,7 @@ scobees hat keinen Versions-Endpunkt; die Versionsnummer steht unten rechts in d
 
 | scobees-mcp | scobees-Oberfläche | Bundle | geprüft am | Umfang |
 |---|---|---|---|---|
+| 0.1.24 | v97.0 | main-YDIHNOGF.js | 2026-12-21 | `scripts/funktionstest.js` läuft durch (29 Schritte, einer neu: Gelingensnachweis anlegen, lesen, Typ hin und zurück wechseln, Ablehnung in einer Wahlpflichtaufgabe). In der Vorschau „Ansicht Lernende“ geprüft: ein Gelingensnachweis ohne Abgabe-Einstellungen zeigt nur „Antrag stellen“, einer aus der Weboberfläche zusätzlich „Datei hochladen“. Aufrufe und Ablauf rund um Termine, Anträge und Ergebnisse nur im Code gelesen; die Ansichten mit Lernenden und die echte Schülerseite nicht geöffnet |
 | 0.1.23 | v97.0 | main-YDIHNOGF.js | 2026-12-20 | Skill und Warnung zu Kästen geändert; `scripts/funktionstest.js` läuft durch (28 Schritte, Kasten mit fetter erster Zeile statt Titel hinter dem Etikett). In der Vorschau „Ansicht Lernende“ geprüft: Etikett und Titel in einer Zeile, Titel als fette erste Zeile im Kasten, Titel als fetter Satzanfang, Zeilenumbruch im Titel (wirkt nicht), Titel ohne Etikett, Zeichen am Titelanfang. Bestehende Arbeitsblätter direkt im Dokument umgestellt und zurückgelesen: scobees gibt das gesendete Dokument unverändert zurück |
 | 0.1.22 | v97.0 | main-YDIHNOGF.js | 2026-12-20 | scobees hat von v96.1 auf v97.0 gewechselt; `scripts/funktionstest.js` läuft durch (28 Schritte, zwei davon neu: Dateischutz der Uploads; Kennzeichnung gelesener Inhalte und Meldung verborgenen Texts). Dabei festgestellt: scobees speichert einen HTML-Kommentar und `display:none` in der Beschreibung einer Aufgabe unverändert. Im Code verglichen: genutzte Pfade und Formularfelder unverändert (Mitschrift 28). |
 | 0.1.21 | v96.1 | main-VCLES4B6.js | 2026-12-15 | `scripts/funktionstest.js` mit den neuen Kastentypen (26 Schritte: `note` ohne Titel, `approach`, `remember` mit Gedankenstrich-Titel, Kasten ohne Typ wird `blank`, Warnung „Beispiel Ihr Auftrag“ kommt beim Anlegen zurück; alle Kopfzeilen verlustfrei zurückgelesen). Darstellung aller zehn Typen in der Vorschau „Ansicht Lernende“ angesehen. Nicht geprüft: die Regel zu mehrseitigen Stift-Vorlagen mit Sprunglinks (im Code gelesen) |
@@ -27,6 +28,16 @@ scobees hat keinen Versions-Endpunkt; die Versionsnummer steht unten rechts in d
 | 0.1.6 | v94.2 | main-LEMTLTST.js | 2026-11-04 | (überholt, siehe 0.1.7) erste Diagnose der Wahlpflicht-Lücke, noch ohne Lösung |
 | 0.1.5 | v94.2 | main-LEMTLTST.js | 2026-11-04 | Versions-Fingerabdruck, Serlo-Bild-Upload (Quellcode-Vergleich + Live-Test des `editor.serlo.org`-Aufrufs); eingebetteter Serlo-Editor-Chunk ist gegenüber v93.3 unverändert (gleicher Chunk-Name), daher kein Hinweis auf eine Markdown-/Serlo-Format-Änderung. Die übrigen Werkzeuge wurden für diese Version nicht erneut einzeln live geprüft |
 | 0.1.0 – 0.1.4 | v93.3 | main-LKRB3D56.js | 2026-10-27 | alle 20 Werkzeuge live (Testpfad, RAID-Lernpfad, Sichtprüfung Schüler-App) |
+
+## 0.1.24 – 2026-12-21
+
+Aufgabentyp „Gelingensnachweis“.
+
+- **Server:** `aufgabentyp: "gelingensnachweis"` in `scobees_create_aufgabe` und `scobees_update_aufgabe`. Ein Gelingensnachweis wird immer ohne Abgabe gespeichert; `art` und `abgabeformen` werden nicht übernommen und als Warnung gemeldet. In einer Wahlpflichtaufgabe lehnt der Server ihn ab.
+- **Server:** `scobees_get_aufgabe` gibt bei einem Gelingensnachweis statt der Abgabeform das Feld `gelingensnachweis` aus und meldet mit `gelingensnachweis_warnung`, wenn die Aufgabe noch Abgabe-Einstellungen trägt. Bisher stand dort irreführend `abgabe_optional`. `scobees_get_lernpfad` nennt an der Wurzel `enthaelt_gelingensnachweis`.
+- **Skill:** Abschnitt zum Gelingensnachweis: nur auf Wunsch der Lehrkraft, was ins Arbeitsblatt gehört, keine Termine in den Text.
+- **Unverändert:** Termine, Räume, Anträge, Anwesenheit, Ergebnisse und Lernbericht bleiben in der Weboberfläche; die Aufrufe dazu stehen weiter auf der Sperrliste.
+- **Beobachtet:** Die Weboberfläche blendet bei einem Gelingensnachweis die Abgabe-Einstellungen aus, speichert ihre Standardwerte aber mit. Lernende sehen dann „Zum Abgeben musst du eine Datei hochladen“, obwohl der Antrag nicht davon abhängt.
 
 ## 0.1.23 – 2026-12-20
 

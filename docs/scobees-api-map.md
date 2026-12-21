@@ -519,3 +519,16 @@ Bundle `main-YDIHNOGF.js` mit 67 nachgeladenen Teilen, verglichen mit v96.1 (`ma
 - Ausprobiert am 20.12.2026: Die Antwort ist `{url: "/attachment?path=<Schule>/general/content-images/<Zeitstempel>-<UUID>.png&inline=true&exp=<Unixzeit>&sig=<Signatur>"}`, die Ablaufzeit lag am nächsten Morgen. Ein Probebild wurde unter dieser Adresse ohne Anmeldung ausgeliefert, auch ohne `sig` und mit veränderter `exp`. Als `<img>` in der Beschreibung und als Bild im Arbeitsblatt wird die Adresse unverändert gespeichert. Für Arbeitsblätter ist der Weg damit nicht verlässlich: Die Adresse ist nicht geschützter als die im Medienspeicher des Editors und kann verfallen, sobald scobees die Ablaufzeit prüft.
 - Neu: `GET lerninput/library/roots` (Parameter `area`, `author`, `title`, `subject`, `grades`) und `lerninput/{id}/library-status` mit einem Status-Abzeichen an der Lernpfad-Karte. Vom Server nicht genutzt.
 - Schülerseite (`main-PFFAJ36Z.js`): Die Bild-Erzeugung beim Abgeben übergibt jetzt `includeStyleProperties` (alle berechneten Eigenschaften außer CSS-Variablen); Grenzwerte unverändert (Faktor 4, 16384 px, 16,8 MP). Am iPad nicht gemessen.
+
+## Mitschrift 29 (21.12.2026, v97.0): Gelingensnachweise
+
+Gelesen im Code der Lehrkraft- und der Schülerseite; als Lehrkraft gesehen: Aufgaben-Editor, Konfig-Seiten, „Ansicht Lernende“. Ansichten mit Lernenden nicht geöffnet. Überblick: `gelingensnachweise-ueberblick.md`.
+
+- Aufgabentyp: `taskType: "Gelingensnachweis"`, gespeichert über `POST lerninput/task` wie jede Aufgabe. Schul-Merkmal `feature:gelingensnachweise`; die Wurzel trägt `containsGelingensnachweis`.
+- Der Editor blendet bei diesem Typ Bearbeitungszeit, Sozial- und Aktivitätsform und die Abgabe-Einstellungen aus und zeigt eine Liste der anstehenden Termine. Die Abgabe-Einstellungen speichert er mit ihren Standardwerten mit (`kind: "task+upload-optional"`, `requiredSubmissions: ["file"]`).
+- Ausprobiert: Mit diesen Werten zeigt die Vorschau neben „Antrag stellen“ die Schaltfläche „Datei hochladen“ und „Zum Abgeben musst du eine Datei hochladen“. Mit `kind: "task"` und leerer Liste bleibt nur „Antrag stellen“.
+- Schülerseite: Ob der Antrag möglich ist, hängt an einem gewählten Termin (oder daran, dass es keine Termine gibt und kein Raum vorgeschrieben ist) und daran, dass kein Antrag offen, genehmigt oder heute abgelehnt ist. Eine Abgabe geht in diese Bedingung nicht ein.
+- Dienst `gelingensnachweis/…` (alles Sperrliste, vom Server nicht genutzt): `slots` (GET, POST, PUT, DELETE; Felder `roomId`, `date`, `startTime`, `endTime`, `maxCapacity`, `grades`, `classIds`, `groupIds`, `recurrence`), `series/{id}`, `slot-requirement`, `registrations` samt `approve`, `reject`, `move`, `task`, `cancel`, `attendance`, `my-registrations`, `overview`.
+- Ergebnisse (bestanden, Prozent in Gesamt, Mündlich, Mappe, Elternunterschrift) laufen über die Prüfungs-Aufrufe (`exam…`, Sperrliste).
+- Ausprobiert (Funktionstest, 29 Schritte): Anlegen mit `taskType: "Gelingensnachweis"` im üblichen Zwei-Schritt, Arbeitsblatt ändern, Typwechsel zu Pflichtaufgabe mit Abgabe und zurück. In einer Wahlpflichtaufgabe nicht geprüft: Der Server lehnt das vorher ab, weil dort jede Aufgabe den Typ „Wahlpflichtaufgabe“ trägt.
+

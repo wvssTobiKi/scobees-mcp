@@ -245,6 +245,28 @@ async function main() {
       await tool("scobees_delete")({ id: g2.id, confirm: true });
       await tool("scobees_delete")({ id: extra.id, confirm: true });
     });
+    await step("Gelingensnachweis (eigener Typ ohne Abgabe, nicht in Wahlpflicht)", async () => {
+      const gn = await tool("scobees_create_aufgabe")({ parent_id: folderId, name: "1.9 Gelingensnachweis", aufgabentyp: "gelingensnachweis", art: "abgabe_pflicht",
+        arbeitsblatt_markdown: "## Das zeigst du\n\n- Punkt" });
+      must(gn.taskType === "Gelingensnachweis" && gn.kind === "task", `angelegt als ${gn.taskType}/${gn.kind}`);
+      must((gn.warnungen || []).some((w) => /gelten bei einem Gelingensnachweis nicht/.test(w)), "Warnung zu art fehlt");
+      const roh = await api.lerninput(gn.id);
+      must(roh.taskType === "Gelingensnachweis" && !roh.isUploadRequired && !(roh.requiredSubmissions || []).length, `scobees hat Abgabe-Einstellungen gespeichert: ${roh.kind}`);
+      const g = await tool("scobees_get_aufgabe")({ id: gn.id });
+      must(g.art === null && /Antrag/.test(g.gelingensnachweis) && !g.gelingensnachweis_warnung, "scobees_get_aufgabe zeigt den Gelingensnachweis nicht sauber");
+      must((await tool("scobees_get_lernpfad")({ id: rootId })).enthaelt_gelingensnachweis === true, "Wurzel meldet den Gelingensnachweis nicht");
+      // Das Arbeitsblatt zu ändern lässt den Typ stehen
+      await tool("scobees_patch_arbeitsblatt")({ id: gn.id, ersetzungen: [{ alt: "Punkt", neu: "Kriterium" }] });
+      must((await api.lerninput(gn.id)).taskType === "Gelingensnachweis", "Typ nach scobees_patch_arbeitsblatt verloren");
+      // Typwechsel hin und zurück: als Pflichtaufgabe mit Abgabe, zurück zum Gelingensnachweis ohne
+      const hin = await tool("scobees_update_aufgabe")({ id: gn.id, aufgabentyp: "pflicht", art: "abgabe_pflicht" });
+      must(hin.kind === "task+upload-required", `als Pflichtaufgabe: ${hin.kind}`);
+      const zurueck = await tool("scobees_update_aufgabe")({ id: gn.id, aufgabentyp: "gelingensnachweis" });
+      must(zurueck.taskType === "Gelingensnachweis" && zurueck.kind === "task", `zurück: ${zurueck.taskType}/${zurueck.kind}`);
+      await expectError(() => tool("scobees_create_aufgabe")({ parent_id: choiceId, name: "GN in Wahlpflicht", aufgabentyp: "gelingensnachweis" }), /nicht in einer Wahlpflichtaufgabe/, "Gelingensnachweis in Wahlpflicht");
+      await tool("scobees_delete")({ id: gn.id, confirm: true });
+      must((await tool("scobees_get_lernpfad")({ id: rootId })).enthaelt_gelingensnachweis === false, "Wurzel meldet nach dem Löschen noch einen Gelingensnachweis");
+    });
     await step("scobees_copy_aufgabe (Arbeitsblatt, Anhang, Musterlösung, Kachelbild, Ersetzung)", async () => {
       const m = await tool("scobees_upload_material")({ aufgabe_id: taskId, file_path: FILES.pdf });
       const sol = await tool("scobees_upload_material")({ aufgabe_id: taskId, file_path: FILES.pdf, als_musterloesung: true });
